@@ -10,8 +10,8 @@
 -- holds the public anon key):
 --   * Anyone may READ the public disclosure (listed products, active
 --     pharmacists, the pharmacy profile).
---   * Only users listed in public.admin_users who have passed two-factor
---     authentication in this session (JWT aal = 'aal2') may WRITE.
+--   * Only users listed in public.admin_users may WRITE. (This file first
+--     required two-factor auth too; 20261209020000 removes that.)
 --   * admin_users can only be changed from the SQL editor (no API policy).
 --   * Every insert / update / delete is written to an append-only audit log.
 --   * Pharmacist photos: public to view, upload limited to admins, 2 MB,
@@ -38,6 +38,7 @@ comment on table public.admin_users is
   'Who may edit the store. Add or remove rows only from the SQL editor.';
 
 -- True when the caller is an admin AND signed in with a second factor.
+-- (Replaced by 20261209020000_password_only_admin.sql: password only.)
 create or replace function private.is_admin()
 returns boolean
 language sql

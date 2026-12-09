@@ -2,16 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { isConfigured, supabase } from "@/lib/supabase";
-import { LoginScreen, MfaEnrollScreen, MfaVerifyScreen, NotAdminScreen, StatusScreen } from "./AuthScreens";
+import { LoginScreen, NotAdminScreen, StatusScreen } from "./AuthScreens";
 import Dashboard from "./Dashboard";
 import { useIdleSignOut } from "./useIdleSignOut";
 
-type Phase = "loading" | "offline" | "signedOut" | "enroll" | "verify" | "notAdmin" | "ready";
+type Phase = "loading" | "offline" | "signedOut" | "notAdmin" | "ready";
 
 /**
- * Admin gate. The steps here only decide which screen to show; the real
- * protection is in Postgres: writes need an admin_users row AND a session
- * verified with the authenticator (aal2), whatever this page does.
+ * Admin gate: email + password. The steps here only decide which screen to
+ * show; the real protection is in Postgres: writes need an admin_users row,
+ * whatever this page does.
  */
 export default function AdminApp() {
   const [phase, setPhase] = useState<Phase>(isConfigured ? "loading" : "offline");
@@ -37,10 +37,7 @@ export default function AdminApp() {
       return;
     }
 
-    const { data: aal } = await auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aal?.currentLevel === "aal2") setPhase("ready");
-    else if (aal?.nextLevel === "aal2") setPhase("verify");
-    else setPhase("enroll");
+    setPhase("ready");
   }, []);
 
   const signOut = useCallback(async () => {
@@ -59,7 +56,7 @@ export default function AdminApp() {
     return () => data.subscription.unsubscribe();
   }, [evaluate]);
 
-  useIdleSignOut(phase === "ready" || phase === "verify" || phase === "enroll", signOut);
+  useIdleSignOut(phase === "ready", signOut);
 
   switch (phase) {
     case "offline":
@@ -75,10 +72,6 @@ export default function AdminApp() {
       return <LoginScreen onSignedIn={evaluate} />;
     case "notAdmin":
       return <NotAdminScreen onSignOut={signOut} />;
-    case "enroll":
-      return <MfaEnrollScreen onVerified={evaluate} onSignOut={signOut} />;
-    case "verify":
-      return <MfaVerifyScreen onVerified={evaluate} onSignOut={signOut} />;
     case "ready":
       return <Dashboard email={email} onSignOut={signOut} />;
   }

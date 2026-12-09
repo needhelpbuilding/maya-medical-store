@@ -2006,3 +2006,31 @@
     min-height: 0;
   }
 }
+
+/* Phones: the info strip at the bottom would cover a sixth of the screen;
+   the same facts are on the Activity log tab. */
+@media (max-width: 640px) {
+  .footer {
+    display: none;
+  }
+}
+
+/* Narrow phones: keep the wordmark clear of the Exit button. */
+@media (max-width: 420px) {
+  .wordmarkTitle {
+    font-size: 17px;
+  }
+
+  .wordmarkSub {
+    display: none;
+  }
+
+  .brand {
+    top: 18px;
+  }
+
+  .emblem {
+    width: 34px;
+    height: 39px;
+  }
+}

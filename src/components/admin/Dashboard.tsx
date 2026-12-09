@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { fetchAudit, fetchPharmacists, fetchProducts, fetchProfile, friendlyError } from "@/lib/data";
 import { dateOnly, dateTime, daysSince, matches, rupees } from "@/lib/format";
 import { ASSETS } from "@/lib/site";
-import { PHOTO_BUCKET, photoUrl, supabase } from "@/lib/supabase";
+import { PHOTO_BUCKET, photoUrl, productImageUrl, supabase } from "@/lib/supabase";
 import { CATEGORIES, categoryLabel, type AuditEntry, type Category, type Pharmacist, type PharmacyProfile, type Product, type ProfileInput } from "@/lib/types";
 import { clean, isEmail, isGstin, isPhone, len } from "@/lib/validate";
 import shared from "@/components/site/shared.module.css";
@@ -90,27 +90,30 @@ export default function Dashboard({ email, onSignOut }: { email: string; onSignO
       <div role="banner" className={header.header}>
         <div className={header.utilityBar}>
           <div className={`${shared.container} ${header.utilityInner}`}>
-            <p className={header.utilityLeft}>MAYA MEDICAL STORE · ADMIN</p>
-            <p className={header.utilityRight}>
-              SIGNED IN AS <span className={header.utilityPhone}>{email.toUpperCase()}</span>
+            <p className={`${header.utilityLeft} ${styles.ribbonLeft}`}>MAYA MEDICAL STORE · ADMIN</p>
+            <p className={`${header.utilityRight} ${styles.ribbonRight}`}>
+              <span className={styles.ribbonLabel}>SIGNED IN AS </span>
+              <span className={`${header.utilityPhone} ${styles.ribbonEmail}`}>{email.toUpperCase()}</span>
             </p>
           </div>
         </div>
         <nav className={header.nav} aria-label="Admin">
-          <div className={`${shared.container} ${header.navInner}`}>
-            <Link href="/" className={header.brand} aria-label="Public page">
+          <div className={`${shared.container} ${header.navInner} ${styles.navInner}`}>
+            <Link href="/" className={`${header.brand} ${styles.brand}`} aria-label="Public page">
               <img className={header.emblem} src={ASSETS.emblem} alt="" width={45} height={52} />
               <span className={header.wordmark}>
                 <span className={header.wordmarkTitle}>Maya Medical Store</span>
                 <span className={header.wordmarkSub}>MAYA HOSPITAL AND MULTISPECIALITY CENTRE</span>
               </span>
             </Link>
-            <div className={styles.headActions}>
-              <Link href="/" target="_blank" rel="noopener" className={`${shared.button} ${shared.outlineAction}`}>
-                View public page
+            <div className={styles.navActions}>
+              <Link href="/" target="_blank" rel="noopener" className={styles.navLink} aria-label="View public page (opens in a new tab)">
+                <ExternalIcon />
+                <span>View public page</span>
               </Link>
-              <button type="button" className={`${shared.button} ${shared.navy} square-keep`} onClick={onSignOut}>
-                Sign out
+              <button type="button" className={`${styles.navBtn} square-keep`} onClick={onSignOut} aria-label="Sign out">
+                <SignOutIcon />
+                <span>Sign out</span>
               </button>
             </div>
           </div>
@@ -118,6 +121,7 @@ export default function Dashboard({ email, onSignOut }: { email: string; onSignO
       </div>
 
       <main className={shared.container}>
+        <div className={styles.tabsBar}>
         <div className={styles.tabs} role="tablist" aria-label="Sections">
           {TABS.map((t) => (
             <button
@@ -128,11 +132,15 @@ export default function Dashboard({ email, onSignOut }: { email: string; onSignO
               aria-selected={tab === t.key}
               aria-controls={`panel-${t.key}`}
               className={styles.tab}
-              onClick={() => setTab(t.key)}
+              onClick={(e) => {
+                setTab(t.key);
+                e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+              }}
             >
               {t.label}
             </button>
           ))}
+        </div>
         </div>
 
         {loadError && (
@@ -212,6 +220,40 @@ export default function Dashboard({ email, onSignOut }: { email: string; onSignO
         />
       )}
     </div>
+  );
+}
+
+function ExternalIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 4h6v6" />
+      <path d="M20 4l-9 9" />
+      <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </svg>
+  );
+}
+
+function SignOutIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
+      <path d="M10 17l-5-5 5-5" />
+      <path d="M5 12h11" />
+    </svg>
+  );
+}
+
+function Thumb({ path }: { path: string | null }) {
+  const src = productImageUrl(path);
+  return src ? (
+    <img className={styles.thumb} src={src} alt="" width={44} height={44} loading="lazy" />
+  ) : (
+    <span className={styles.thumb} aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="4" y="7" width="16" height="13" rx="2" />
+        <path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M12 11v5M9.5 13.5h5" />
+      </svg>
+    </span>
   );
 }
 
@@ -298,29 +340,34 @@ function ProductsPanel({
             }}
           />
         </label>
-        <div className={styles.chips} role="group" aria-label="Filter">
-          {[{ value: "all" as const, label: "All" }, ...CATEGORIES, { value: "hidden" as const, label: "Hidden" }].map((c) => (
-            <button
-              key={c.value}
-              type="button"
-              className={`${styles.chip} square-keep`}
-              aria-pressed={cat === c.value}
-              onClick={() => {
-                setCat(c.value);
-                setLimit(PAGE);
-              }}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
+        <label className={styles.select}>
+          <span className={styles.selectLabel}>Show</span>
+          <select
+            value={cat}
+            onChange={(e) => {
+              setCat(e.target.value as Category | "all" | "hidden");
+              setLimit(PAGE);
+            }}
+          >
+            <option value="all">All items</option>
+            {CATEGORIES.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+            <option value="hidden">Hidden from public</option>
+          </select>
+        </label>
+        <p className={styles.count} aria-live="polite">
+          {rows.length.toLocaleString("en-IN")} {rows.length === 1 ? "item" : "items"}
+        </p>
       </div>
 
       {rows.length === 0 ? (
         <p className={styles.empty}>{products.length ? "Nothing matches this search." : "No items yet. Add the first one."}</p>
       ) : (
         <div className={styles.tableWrap}>
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.stack}`}>
             <thead>
               <tr>
                 <th scope="col">Brand</th>
@@ -336,21 +383,26 @@ function ProductsPanel({
             <tbody>
               {rows.slice(0, limit).map((p) => (
                 <tr key={p.id} data-hidden={!p.is_listed || undefined}>
-                  <td className={styles.strong}>
-                    {p.brand_name}
-                    <span className={styles.sub}>
-                      {categoryLabel(p.category)}
-                      {p.pack_size && ` · ${p.pack_size}`}
-                      {!p.is_listed && " · Hidden"}
+                  <td className={`${styles.strong} ${styles.cellMain}`}>
+                    <span className={styles.itemCell}>
+                      <Thumb path={p.image_path} />
+                      <span>
+                        {p.brand_name}
+                        <span className={styles.sub}>
+                          {categoryLabel(p.category)}
+                          {p.pack_size && ` · ${p.pack_size}`}
+                          {!p.is_listed && " · Hidden"}
+                        </span>
+                      </span>
                     </span>
                   </td>
-                  <td>{p.generic_name}</td>
-                  <td>{p.manufacturer}</td>
-                  <td className={styles.num}>{rupees(p.ptr)}</td>
-                  <td className={`${styles.num} ${styles.strong}`}>{rupees(p.ptc)}</td>
-                  <td className={styles.num}>{p.stock_qty.toLocaleString("en-IN")}</td>
-                  <td className={`${styles.nowrap} ${daysSince(p.stock_updated_at) > 7 ? styles.old : ""}`}>{dateOnly(p.stock_updated_at)}</td>
-                  <td className={styles.actions}>
+                  <td data-label="Generic">{p.generic_name}</td>
+                  <td data-label="Manufacturer">{p.manufacturer}</td>
+                  <td data-label="PTR" className={styles.num}>{rupees(p.ptr)}</td>
+                  <td data-label="PTC" className={`${styles.num} ${styles.strong}`}>{rupees(p.ptc)}</td>
+                  <td data-label="Stock" className={styles.num}>{p.stock_qty.toLocaleString("en-IN")}</td>
+                  <td data-label="Stock date" className={`${styles.nowrap} ${daysSince(p.stock_updated_at) > 7 ? styles.old : ""}`}>{dateOnly(p.stock_updated_at)}</td>
+                  <td className={`${styles.actions} ${styles.cellActions}`}>
                     <button type="button" className={`${styles.linkBtn} square-keep`} onClick={() => onEdit(p)} aria-label={`Edit ${p.brand_name}`}>
                       Edit
                     </button>
@@ -560,7 +612,7 @@ function ActivityPanel() {
         <p className={styles.empty}>No changes yet.</p>
       ) : (
         <div className={styles.tableWrap}>
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.stack}`}>
             <thead>
               <tr>
                 <th scope="col">When</th>
@@ -572,15 +624,17 @@ function ActivityPanel() {
             <tbody>
               {rows.map((e) => (
                 <tr key={e.id}>
-                  <td className={styles.nowrap}>{dateTime(e.occurred_at)}</td>
-                  <td>{e.actor_email ?? "—"}</td>
-                  <td className={styles.nowrap}>
-                    <span className={styles.badge} data-action={e.action}>
-                      {ACTION[e.action]}
-                    </span>{" "}
-                    {TABLE[e.table_name] ?? e.table_name}
+                  <td className={`${styles.nowrap} ${styles.cellMain}`}>{dateTime(e.occurred_at)}</td>
+                  <td data-label="Who" className={styles.breakAll}>{e.actor_email ?? "—"}</td>
+                  <td data-label="What" className={styles.nowrap}>
+                    <span>
+                      <span className={styles.action} data-action={e.action}>
+                        {ACTION[e.action]}
+                      </span>{" "}
+                      {TABLE[e.table_name] ?? e.table_name}
+                    </span>
                   </td>
-                  <td>{describe(e)}</td>
+                  <td data-label="Change">{describe(e)}</td>
                 </tr>
               ))}
             </tbody>

@@ -19,8 +19,6 @@ export const isPhone = (s: string) => s === "" || /^[0-9+ ()-]{7,20}$/.test(s);
 
 export const isEmail = (s: string) => s === "" || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
 
-/** Six-digit authenticator code. */
-export const isOtp = (s: string) => /^\d{6}$/.test(s);
 
 export const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 export const PHOTO_TYPES: Record<string, "jpg" | "png" | "webp"> = {

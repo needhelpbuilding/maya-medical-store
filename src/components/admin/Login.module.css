@@ -253,62 +253,6 @@
   color: var(--maya-color-navy-900);
 }
 
-/* ---------- Authenticator setup ---------- */
-.qrRow {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 24px;
-}
-
-.qrBox {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 196px;
-  height: 196px;
-  padding: 8px;
-  border: 1px solid var(--maya-color-line-300);
-  border-radius: var(--maya-radius-md);
-}
-
-.qrBox img {
-  width: 180px;
-  height: 180px;
-}
-
-.qrWait {
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgba(18, 63, 122, 0.25);
-  border-top-color: var(--maya-color-navy-800);
-  border-radius: 50%;
-  animation: spin 800ms linear infinite;
-}
-
-.linkBtn {
-  margin-top: 12px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--maya-color-blue-700);
-  font-size: 13px;
-  font-weight: var(--maya-weight-medium);
-  cursor: pointer;
-}
-
-.secret {
-  margin-top: 10px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--maya-color-surface-100);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 14px;
-  letter-spacing: 0.08em;
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-
 .footer {
   flex: none;
   padding: 16px 20px;

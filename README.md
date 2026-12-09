@@ -9,7 +9,7 @@ secure admin to keep it up to date.
 | -------- | ----------------------------------------------------------------------------------------------- |
 | `/`      | Price list (Manufacturer, Brand, Generic, PTR, PTC), weekly stock, pharmacists, store details   |
 | `/qr`    | Printable counter poster with the site's QR code (the order asks for the URL at the counter)    |
-| `/admin` | Sign in (password + authenticator app), then add / edit / delete items, pharmacists, store info |
+| `/admin` | Sign in (email + password), then add / edit / delete items, pharmacists, store info |
 
 The look is the Maya Hospital lander's brand kit (`src/styles/maya-theme.css`,
 `src/theme/*`, copied from the `maya-lander` repo; keep them in sync). Admin
@@ -29,9 +29,8 @@ Enforced in Postgres (`supabase/migrations/20261209000000_init.sql`), so it
 holds even if someone bypasses the website:
 
 - Visitors can only **read** listed items, active pharmacists and store details.
-- **Writes need two things**: the user is in `admin_users`, and the session
-  passed the authenticator check (JWT `aal = aal2`). A stolen password alone
-  cannot change anything.
+- **Writes need a signed-in user listed in `admin_users`** (email + password;
+  no authenticator step).
 - `admin_users` has no API write policy: admins are added only from the SQL editor.
 - Every insert / update / delete goes to an **append-only audit log** (who,
   when, old and new values). Nobody can edit or delete it through the API.
@@ -59,7 +58,9 @@ In the browser:
 ### 1. Supabase
 
 1. Create a project at [supabase.com](https://supabase.com) (region: Mumbai).
-2. **SQL editor** → run `supabase/migrations/20261209000000_init.sql`.
+2. **SQL editor** → run the files in `supabase/migrations/` in name order:
+   `20261209000000_init.sql`, `20261209010000_product_images.sql`,
+   `20261209020000_password_only_admin.sql`.
 3. **Authentication → Sign In / Providers → Email**: turn **off** "Allow new users to sign up".
 4. **Authentication → Users → Add user**: create each admin with a strong password.
 5. Make them admins (SQL editor):
@@ -73,10 +74,8 @@ In the browser:
    - Authentication → **Leaked password protection**: on; minimum password length 12.
    - Authentication → **JWT expiry**: 900 seconds (15 min).
    - Authentication → **URL configuration**: set the Site URL to the live domain.
-   - Leave **MFA (TOTP)** enabled (it is on by default).
 
-On first sign-in each admin scans a QR code with Google / Microsoft
-Authenticator; every later sign-in asks for the 6-digit code.
+Admins then sign in at `/admin` with that email and password.
 
 ### 2. Vercel
 

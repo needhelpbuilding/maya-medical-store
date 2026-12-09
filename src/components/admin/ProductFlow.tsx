@@ -6,7 +6,9 @@ import { friendlyError } from "@/lib/data";
 import { rupees } from "@/lib/format";
 import { PRODUCT_BUCKET, productImageUrl, supabase } from "@/lib/supabase";
 import { CATEGORIES, categoryLabel, type Category, type Product, type ProductInput } from "@/lib/types";
-import { MAX_PHOTO_BYTES, PHOTO_TYPES, clean, isMoney, isQty, len, sniffImage } from "@/lib/validate";
+import { MAX_SOURCE_BYTES, toProductJpeg } from "@/lib/image";
+import { MAX_PHOTO_BYTES, clean, isMoney, isQty, len } from "@/lib/validate";
+import CameraCapture, { CameraIcon, ImageIcon } from "./CameraCapture";
 import FlowShell, { Arrow, Check, FieldError, Heading, Lead, Nav, PrimaryButton, TextField, flow, focusFirstInvalid, rv } from "./FlowShell";
 import styles from "./Admin.module.css";
 
@@ -429,54 +431,97 @@ function StepImage({
   next: () => void;
 }) {
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [camera, setCamera] = useState(false);
+  // Phones and tablets open their own camera app (better focus and flash);
+  // laptops and desktops get the in-page camera.
+  const [phone] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
 
-  const pick = async (f: File | undefined) => {
+  const use = async (src: Blob | undefined) => {
     setError("");
-    if (!f) return;
-    if (!PHOTO_TYPES[f.type]) return setError("Use a JPG, PNG or WebP image.");
-    if (f.size > MAX_PHOTO_BYTES) return setError("The image must be 2 MB or smaller.");
-    const real = await sniffImage(f);
-    if (!real || real !== PHOTO_TYPES[f.type]) return setError("This file is not a real image. Choose another.");
-    onPick({ blob: f, ext: real });
+    if (!src) return;
+    if (src.size > MAX_SOURCE_BYTES) return setError("This photo is too large to open. Choose a smaller one.");
+    setBusy(true);
+    try {
+      const jpeg = await toProductJpeg(src);
+      if (jpeg.size > MAX_PHOTO_BYTES) throw new Error("too-big");
+      onPick({ blob: jpeg, ext: "jpg" });
+    } catch {
+      setError("This file could not be opened as a photo. Take a new photo, or choose a JPG, PNG or WebP image.");
+    } finally {
+      setBusy(false);
+    }
   };
+
+  const fileInput = (captureCamera: boolean) => (
+    <input
+      className={flow.srInput}
+      type="file"
+      accept="image/*"
+      {...(captureCamera ? { capture: "environment" as const } : {})}
+      disabled={busy}
+      onChange={(e) => {
+        use(e.target.files?.[0]);
+        e.target.value = "";
+      }}
+    />
+  );
 
   return (
     <>
       <Heading n={2} crumb={CRUMBS[1]}>
         Add a product photo
       </Heading>
-      <Lead>Optional. A clear photo of the pack on a plain background. JPG, PNG or WebP, up to 2 MB.</Lead>
+      <Lead>Optional. Take a photo of the pack, or choose one you already have. Large photos are made smaller automatically.</Lead>
       <div className={styles.photoRow} {...rv(2)}>
-        {current ? (
-          <img className={styles.productPhoto} src={current} alt="Selected product photo" width={124} height={124} />
-        ) : (
-          <span className={styles.productPhoto} aria-hidden="true">
-            No photo
-          </span>
-        )}
+        <div className={styles.photoPreview} aria-busy={busy || undefined}>
+          {current ? (
+            <img src={current} alt="Selected product photo" width={180} height={180} />
+          ) : (
+            <span aria-hidden="true">No photo yet</span>
+          )}
+          {busy && <span className={styles.photoBusy}>Preparing photo…</span>}
+        </div>
         <div className={styles.photoActions}>
-          <label className={`${styles.upload} square-keep`}>
-            <input
-              className={flow.srInput}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => {
-                pick(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-            {current ? "Choose a different photo" : "Choose a photo"}
-          </label>
+          <div className={styles.photoButtons}>
+            {phone ? (
+              <label className={`${styles.upload} ${styles.uploadPrimary} square-keep`}>
+                {fileInput(true)}
+                <CameraIcon />
+                {current ? "Take a new photo" : "Take photo"}
+              </label>
+            ) : (
+              <button type="button" className={`${styles.upload} ${styles.uploadPrimary} square-keep`} disabled={busy} onClick={() => setCamera(true)}>
+                <CameraIcon />
+                {current ? "Take a new photo" : "Take photo"}
+              </button>
+            )}
+            <label className={`${styles.upload} square-keep`}>
+              {fileInput(false)}
+              <ImageIcon />
+              {phone ? "Choose from gallery" : "Choose from files"}
+            </label>
+          </div>
           {current && (
             <button type="button" className={`${flow.textLink} square-keep`} onClick={onRemove}>
               Remove photo
             </button>
           )}
+          <p className={styles.photoTip}>Place the pack on a plain surface in good light, with the name facing the camera.</p>
         </div>
       </div>
       <FieldError id="image-error" show={Boolean(error)}>
         {error}
       </FieldError>
+      {camera && (
+        <CameraCapture
+          onClose={() => setCamera(false)}
+          onCapture={(photo) => {
+            setCamera(false);
+            use(photo);
+          }}
+        />
+      )}
       <Nav onBack={back} i={3}>
         <PrimaryButton onClick={next} width={220} i={4}>
           Prices{"  "}

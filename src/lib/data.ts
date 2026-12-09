@@ -55,7 +55,7 @@ export async function fetchAudit(limit = 100): Promise<AuditEntry[]> {
 export function friendlyError(e: unknown): string {
   const err = e as { code?: string; message?: string; status?: number };
   if (err?.code === "42501" || err?.status === 401 || err?.status === 403)
-    return "You are not allowed to do this. Sign in again with your authenticator code.";
+    return "You are not allowed to do this. Sign out and sign in again.";
   if (err?.code === "23505") return "This already exists (duplicate registration number).";
   if (err?.code === "23514") return "One of the values is not allowed. Check the fields and try again.";
   if (err?.message?.includes("Failed to fetch")) return "Could not reach the server. Check the internet connection.";
