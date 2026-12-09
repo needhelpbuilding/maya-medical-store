@@ -125,7 +125,15 @@ export default function FlowShell({
             aria-valuemax={total}
             aria-valuenow={step}
           >
-            <div className={styles.fill} style={{ "--progress": `${(step / total) * 100}%` } as CSSProperties} />
+            <div className={styles.segments}>
+              {Array.from({ length: total }, (_, i) => (
+                <span
+                  key={i}
+                  className={styles.seg}
+                  data-state={i + 1 < step ? "done" : i + 1 === step ? "current" : undefined}
+                />
+              ))}
+            </div>
           </div>
         </div>
 

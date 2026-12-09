@@ -11,6 +11,7 @@ import { CATEGORIES, categoryLabel, type AuditEntry, type Category, type Pharmac
 import { clean, isEmail, isGstin, isPhone, len } from "@/lib/validate";
 import shared from "@/components/site/shared.module.css";
 import header from "@/components/site/SiteHeader.module.css";
+import Select from "@/components/ui/Select";
 import ConfirmDialog from "./ConfirmDialog";
 import { FieldError, TextField, flow } from "./FlowShell";
 import PharmacistFlow from "./PharmacistFlow";
@@ -340,24 +341,20 @@ function ProductsPanel({
             }}
           />
         </label>
-        <label className={styles.select}>
-          <span className={styles.selectLabel}>Show</span>
-          <select
-            value={cat}
-            onChange={(e) => {
-              setCat(e.target.value as Category | "all" | "hidden");
-              setLimit(PAGE);
-            }}
-          >
-            <option value="all">All items</option>
-            {CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-            <option value="hidden">Hidden from public</option>
-          </select>
-        </label>
+        <Select
+          label="Show"
+          className={styles.select}
+          value={cat}
+          options={[
+            { value: "all", label: "All items" },
+            ...CATEGORIES.map((c) => ({ value: c.value, label: c.label })),
+            { value: "hidden", label: "Hidden from public" },
+          ]}
+          onChange={(v) => {
+            setCat(v);
+            setLimit(PAGE);
+          }}
+        />
         <p className={styles.count} aria-live="polite">
           {rows.length.toLocaleString("en-IN")} {rows.length === 1 ? "item" : "items"}
         </p>

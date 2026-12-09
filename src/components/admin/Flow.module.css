@@ -141,20 +141,39 @@
   color: var(--maya-color-navy-900);
 }
 
+/* Progress: one segment per step, aligned with the header's content edges.
+   Done steps are navy, the current one action blue, the rest the card line. */
 .track {
   position: absolute;
-  top: 124px;
   right: 0;
+  bottom: 0;
   left: 0;
   height: 4px;
-  background: var(--maya-color-surface-100);
 }
 
-.fill {
-  width: var(--progress);
+.segments {
+  display: flex;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: var(--maya-frame-max);
   height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+.seg {
+  flex: 1;
+  border-radius: var(--maya-radius-pill);
+  background: var(--maya-color-line-200);
+  transition: background-color var(--maya-duration-spring) var(--maya-ease-spring);
+}
+
+.seg[data-state="done"] {
   background: var(--maya-color-navy-800);
-  transition: width var(--maya-duration-spring) var(--maya-ease-spring);
+}
+
+.seg[data-state="current"] {
+  background: var(--maya-color-blue-600);
 }
 
 /* ---------- Main column ---------- */
@@ -1614,9 +1633,6 @@
     top: 33px;
   }
 
-  .track {
-    top: 92px;
-  }
 
   .main {
     padding-top: 36px;
@@ -1693,9 +1709,6 @@
     top: 26px;
   }
 
-  .track {
-    top: 76px;
-  }
 
   .main {
     padding: 28px 0 32px;
@@ -1932,7 +1945,7 @@
   }
 
   .stage,
-  .fill,
+  .seg,
   .choice,
   .arrow,
   .backArrow,
@@ -1948,7 +1961,7 @@
 /* Shorter laptop screens: a slimmer header, footer and form so each step fits one screen. */
 @media (max-height: 960px) {
   .bar {
-    height: 84px;
+    height: 92px;
   }
 
   .barInner {
