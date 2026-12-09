@@ -7,10 +7,10 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://medical.mayahospit
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Maya Medical Store — Price list, stock and pharmacists",
+  title: "Maya Medical Store | Price list, stock and pharmacists",
   description:
     "Maya Medical Store at Maya Hospital, Lakhimpur Kheri: medicine price list (PTR and PTC), weekly stock and registered pharmacist details, disclosed under the UPFSDA self-disclosure direction.",
-  icons: { icon: "/brand/favicon.png", apple: "/brand/favicon.png" },
+  icons: { icon: "/brand/favicon.png", apple: "/brand/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };
 

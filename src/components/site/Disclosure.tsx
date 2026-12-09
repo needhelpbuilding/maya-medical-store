@@ -9,7 +9,7 @@ import { isConfigured, photoUrl } from "@/lib/supabase";
 import { CATEGORIES, categoryLabel, type Category, type Pharmacist, type PharmacyProfile, type Product } from "@/lib/types";
 import Approach from "./Approach";
 import SiteFooter from "./SiteFooter";
-import SiteHeader from "./SiteHeader";
+import SiteHeader, { SEARCH_EVENT } from "./SiteHeader";
 import shared from "./shared.module.css";
 import styles from "./Disclosure.module.css";
 
@@ -63,13 +63,13 @@ export default function Disclosure() {
           <div className={`${shared.container} ${styles.heroInner}`}>
             <div>
               <h1 id="hero-title" className={styles.heroTitle}>
-                Medicine prices,
+                Maya Medical Store
                 <br />
-                openly shared.
+                price list and stock
               </h1>
               <p className={styles.heroLead}>
-                See what every medicine, medical device and nutraceutical costs at our hospital pharmacy, what
-                we pay for it, what is in stock this week, and who the registered pharmacists on duty are.
+                Prices of medicines, medical devices and nutraceuticals sold at the Maya Hospital pharmacy, the
+                weekly stock, and the registered pharmacists, published as directed by UPFSDA.
               </p>
               <div className={styles.heroActions}>
                 <a href="#prices" className={`${shared.button} ${shared.navy}`}>
@@ -186,10 +186,22 @@ function Status({ state }: { state: Load }) {
 
 /* ---------- Search + category filter ---------- */
 
-function useFiltered(products: Product[]) {
+function useFiltered(products: Product[], listen = false) {
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<Category | "all">("all");
   const [limit, setLimit] = useState(PAGE);
+
+  // The navbar's "Search medicines" bar searches this list.
+  useEffect(() => {
+    if (!listen) return;
+    const onSearch = (e: Event) => {
+      setQuery((e as CustomEvent<string>).detail ?? "");
+      setCat("all");
+      setLimit(PAGE);
+    };
+    window.addEventListener(SEARCH_EVENT, onSearch);
+    return () => window.removeEventListener(SEARCH_EVENT, onSearch);
+  }, [listen]);
   const rows = useMemo(
     () =>
       products.filter(
@@ -274,16 +286,16 @@ function Empty({ query }: { query: string }) {
 /* ---------- Price list ---------- */
 
 function PriceList({ products, state }: { products: Product[]; state: Load }) {
-  const f = useFiltered(products);
+  const f = useFiltered(products, true);
   return (
     <section id="prices" className={styles.section} aria-labelledby="prices-title">
       <div className={shared.container}>
         <header className={styles.sectionHead}>
           <h2 id="prices-title" className={styles.sectionTitle}>
-            What we pay, and what you pay.
+            Price list
           </h2>
           <p className={styles.sectionLead}>
-            In the format set by the Food Safety and Drug Administration, Uttar Pradesh.
+            Manufacturer, brand, generic name, PTR and PTC for each item, in the UPFSDA format.
           </p>
         </header>
 
@@ -368,7 +380,7 @@ function StockList({ products, lastStock, state }: { products: Product[]; lastSt
       <div className={shared.container}>
         <header className={styles.sectionHead}>
           <h2 id="stock-title" className={styles.sectionTitle}>
-            What is on the shelf this week.
+            Weekly stock
           </h2>
           <p className={styles.sectionLead}>
             {lastStock && (
@@ -449,7 +461,7 @@ function Pharmacists({ list, state }: { list: Pharmacist[]; state: Load }) {
       <div className={shared.container}>
         <header className={styles.sectionHead}>
           <h2 id="pharmacists-title" className={styles.sectionTitle}>
-            Registered pharmacists on our counter.
+            Pharmacists
           </h2>
         </header>
 
@@ -507,7 +519,7 @@ function StoreDetails({ profile }: { profile: PharmacyProfile | null }) {
       <div className={shared.container}>
         <header className={styles.sectionHead}>
           <h2 id="store-title" className={styles.sectionTitle}>
-            {name}
+            Store details
           </h2>
         </header>
         <dl className={styles.details}>

@@ -223,14 +223,93 @@
   margin-left: 55px;
 }
 
-/* White text on the navy button, whatever link colour rules sit around it. */
-.cta,
-.cta:hover,
-.cta:visited,
-.mobileMenu a.menuCta,
-.mobileMenu a.menuCta:hover,
-.mobileMenu a.menuCta:visited {
+/* ---------- Search bar (navbar + mobile menu) ---------- */
+.search {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--maya-button-height);
+  padding: 0 6px 0 18px;
+  border: 1px solid var(--maya-color-line-300);
+  border-radius: var(--maya-radius-sm);
+  background: var(--maya-color-white);
+  transition:
+    border-color var(--maya-duration-fast) ease,
+    box-shadow var(--maya-duration-fast) ease;
+}
+
+.search:focus-within {
+  border-color: var(--maya-color-blue-600);
+  box-shadow: 0 0 0 3px rgba(0, 112, 215, 0.12);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--maya-color-navy-900);
+  font-family: var(--maya-font-sans);
+  font-size: var(--maya-text-button);
+  font-weight: var(--maya-weight-medium);
+  outline: none;
+}
+
+.searchInput::placeholder {
+  color: var(--maya-color-navy-900);
+  opacity: 0.55;
+}
+
+.searchInput::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.search .searchButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--maya-color-navy-800);
   color: var(--maya-color-white);
+  cursor: pointer;
+  transition: background-color var(--maya-duration-fast) ease;
+}
+
+.search .searchButton:hover {
+  background: var(--maya-color-navy-900);
+}
+
+/* ---------- Admin login icon ---------- */
+.login,
+.login:hover {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--maya-button-height);
+  height: var(--maya-button-height);
+  margin-left: 12px;
+  border: 1px solid var(--maya-color-line-300);
+  border-radius: var(--maya-radius-sm);
+  background: var(--maya-color-white);
+  color: var(--maya-color-navy-800);
+  transition:
+    border-color var(--maya-duration-fast) ease,
+    background-color var(--maya-duration-fast) ease;
+}
+
+.login:hover {
+  border-color: var(--maya-color-navy-800);
+  background: var(--maya-color-surface-100);
 }
 
 /* ---------- Mobile menu ---------- */
@@ -300,7 +379,7 @@
   }
 
   .cta {
-    width: auto;
+    width: 220px;
     margin-left: 32px;
   }
 }
@@ -316,7 +395,8 @@
   }
 
   .links,
-  .cta {
+  .cta,
+  .login {
     display: none;
   }
 
@@ -349,9 +429,15 @@
     border-bottom: 1px solid var(--maya-color-line-100);
   }
 
-  .mobileMenu button {
-    margin-top: 12px;
-    width: 100%;
+  .mobileMenu .search {
+    margin-bottom: 8px;
+  }
+
+  .mobileMenu a.menuLogin {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
   }
 }
 

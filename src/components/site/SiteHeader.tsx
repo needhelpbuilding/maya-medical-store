@@ -2,17 +2,79 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ASSETS, HOSPITAL, tel } from "@/lib/site";
 import shared from "./shared.module.css";
 import styles from "./SiteHeader.module.css";
 
 const LINKS = [
-  { label: "Price list", href: "/#prices" },
+  { label: "Hospital", href: HOSPITAL.website, external: true },
   { label: "Weekly stock", href: "/#stock" },
   { label: "Pharmacists", href: "/#pharmacists" },
   { label: "Store details", href: "/#store" },
 ];
+
+/** Fired on window when the header search runs; the price list listens for it. */
+export const SEARCH_EVENT = "mms:search";
+
+function runSearch(query: string) {
+  window.dispatchEvent(new CustomEvent<string>(SEARCH_EVENT, { detail: query.trim() }));
+  document.getElementById("prices")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  history.replaceState(null, "", "#prices");
+}
+
+function SearchIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+      <path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function LoginIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M10 16l4-4-4-4M14 12H4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function SearchForm({ id, className, onDone }: { id: string; className?: string; onDone?: () => void }) {
+  const [query, setQuery] = useState("");
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    runSearch(query);
+    onDone?.();
+  };
+  return (
+    <form role="search" className={`${styles.search} ${className ?? ""}`} onSubmit={submit}>
+      <label htmlFor={id} className={shared.visuallyHidden}>
+        Search medicines
+      </label>
+      <input
+        id={id}
+        type="search"
+        className={styles.searchInput}
+        placeholder="Search medicines"
+        autoComplete="off"
+        maxLength={80}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      <button type="submit" className={`${styles.searchButton} square-keep`} aria-label="Search">
+        <SearchIcon />
+      </button>
+    </form>
+  );
+}
 
 /** The lander's header (utility bar + nav), carrying the medical store's links. */
 export default function SiteHeader() {
@@ -54,15 +116,23 @@ export default function SiteHeader() {
           </Link>
 
           <div className={styles.links}>
-            {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className={styles.navLink}>
-                {l.label}
-              </Link>
-            ))}
+            {LINKS.map((l) =>
+              l.external ? (
+                <a key={l.href} href={l.href} className={styles.navLink}>
+                  {l.label}
+                </a>
+              ) : (
+                <Link key={l.href} href={l.href} className={styles.navLink}>
+                  {l.label}
+                </Link>
+              ),
+            )}
           </div>
 
-          <Link href="/#prices" className={`${shared.button} ${shared.navy} ${styles.cta}`}>
-            Search medicines
+          <SearchForm id="nav-search" className={styles.cta} />
+
+          <Link href="/admin" className={styles.login} aria-label="Admin login" title="Admin login">
+            <LoginIcon />
           </Link>
 
           <button
@@ -78,13 +148,21 @@ export default function SiteHeader() {
         </div>
 
         <div id="site-mobile-menu" className={styles.mobileMenu} data-open={open} hidden={!open}>
-          {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
-              {l.label}
-            </Link>
-          ))}
-          <Link href="/#prices" className={`${shared.button} ${shared.navy} ${styles.menuCta}`} onClick={() => setOpen(false)}>
-            Search medicines
+          <SearchForm id="menu-search" onDone={() => setOpen(false)} />
+          {LINKS.map((l) =>
+            l.external ? (
+              <a key={l.href} href={l.href}>
+                {l.label}
+              </a>
+            ) : (
+              <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
+                {l.label}
+              </Link>
+            ),
+          )}
+          <Link href="/admin" className={styles.menuLogin} onClick={() => setOpen(false)}>
+            <LoginIcon />
+            Admin login
           </Link>
         </div>
       </nav>
