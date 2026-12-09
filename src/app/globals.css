@@ -1,0 +1,66 @@
+/* Base reset. Brand tokens live in src/styles/maya-theme.css (copied from the
+   Maya Hospital lander, keep them in sync). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--maya-color-white);
+  color: var(--maya-color-navy-900);
+  font-family: var(--maya-font-sans);
+  font-size: var(--maya-text-body-sm);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p {
+  margin: 0;
+}
+
+img {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--maya-color-blue-400);
+  outline-offset: 3px;
+}
+
+[lang="hi"] {
+  font-family: var(--maya-font-devanagari);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media print {
+  [data-no-print] {
+    display: none !important;
+  }
+}

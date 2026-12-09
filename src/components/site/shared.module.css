@@ -1,0 +1,146 @@
+/* Shared building blocks for the home page lander. Values come from the
+   brand kit in src/styles/maya-theme.css. */
+
+.container {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--maya-frame-max);
+  margin: 0 auto;
+  padding: 0 var(--maya-gutter);
+}
+
+/* ---------- Buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--maya-button-height);
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--maya-radius-sm);
+  font-family: var(--maya-font-sans);
+  font-size: var(--maya-text-button);
+  font-weight: var(--maya-weight-medium);
+  line-height: var(--maya-leading-button);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--maya-duration-fast) ease,
+    color var(--maya-duration-fast) ease,
+    border-color var(--maya-duration-fast) ease,
+    transform var(--maya-duration-fast) ease;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--maya-color-blue-400);
+  outline-offset: 3px;
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.navy,
+.navy:hover {
+  background: var(--maya-color-navy-800);
+  color: var(--maya-color-white);
+}
+.navy:hover {
+  background: var(--maya-color-navy-900);
+}
+
+.white,
+.white:hover {
+  background: var(--maya-color-white);
+  color: var(--maya-color-black);
+}
+.white:hover {
+  background: var(--maya-color-surface-200);
+}
+
+.outlineWhite,
+.outlineWhite:hover {
+  border: 1px solid var(--maya-color-white);
+  background: transparent;
+  color: var(--maya-color-white);
+}
+.outlineWhite:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.action,
+.action:hover {
+  background: var(--maya-color-blue-600);
+  color: var(--maya-color-white);
+}
+.action:hover {
+  background: var(--maya-color-blue-700);
+}
+
+.outlineAction,
+.outlineAction:hover {
+  border: 1px solid var(--maya-color-blue-600);
+  background: transparent;
+  color: var(--maya-color-blue-700);
+}
+.outlineAction:hover {
+  background: rgba(0, 112, 215, 0.08);
+}
+
+/* ---------- Rating ---------- */
+.rating {
+  display: flex;
+  align-items: flex-start;
+}
+
+.stars {
+  display: flex;
+  gap: 6px;
+  margin-right: 22px;
+  padding-top: 5px;
+}
+
+.star {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 16px;
+  height: 16px;
+}
+
+.ratingText {
+  margin: 0;
+  padding-top: 2px;
+  font-family: var(--maya-font-sans);
+  font-size: var(--maya-text-caption);
+  font-weight: var(--maya-weight-medium);
+  line-height: var(--maya-leading-caption);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 1024px) {
+  .container {
+    padding: 0 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 var(--maya-gutter-mobile);
+  }
+}

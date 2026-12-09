@@ -1,0 +1,274 @@
+.footer {
+  background: var(--maya-color-navy-900);
+  color: var(--maya-color-white);
+}
+
+.footer a,
+.footer a:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 568px 234px 262px minmax(0, 1fr);
+  padding-top: 46px;
+}
+
+/* ---------- About / contact column ---------- */
+.brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.emblem {
+  flex: none;
+  width: 43px;
+  height: 50px;
+  border-radius: var(--maya-radius-xs);
+  object-fit: cover;
+}
+
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--maya-font-brand);
+  font-weight: var(--maya-weight-regular);
+  line-height: 1.4;
+}
+
+.wordmarkTitle {
+  font-size: 25px;
+}
+
+.wordmarkSub {
+  margin-top: -2px;
+  font-size: 12px;
+}
+
+.tagline {
+  margin: 23px 0 0;
+  font-family: var(--maya-font-body);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.contact {
+  margin-top: 40.6px;
+  font-style: normal;
+}
+
+.contactRow {
+  display: flex;
+  gap: 12px;
+  margin-left: -8px;
+}
+
+.emergencyRow {
+  margin-top: 46px;
+}
+
+.contactIcon {
+  flex: none;
+}
+
+.contactLabel {
+  margin: 0;
+  font-family: var(--maya-font-sans);
+  font-size: var(--maya-text-body-md);
+  font-weight: var(--maya-weight-medium);
+  line-height: var(--maya-leading-body-md);
+}
+
+.hindi {
+  font-family: var(--maya-font-devanagari);
+  font-weight: var(--maya-weight-medium);
+}
+
+.address {
+  max-width: 534px;
+  margin: 10.2px 0 0;
+  color: var(--maya-color-mist-100);
+  font-family: var(--maya-font-body);
+  font-size: var(--maya-text-body-sm);
+  line-height: var(--maya-leading-body-sm);
+}
+
+.footer .emergencyPhone {
+  display: block;
+  width: fit-content;
+  margin-top: 15.2px;
+  font-family: var(--maya-font-sans);
+  font-size: var(--maya-text-lead);
+  font-weight: var(--maya-weight-medium);
+  line-height: 1.55;
+}
+
+.opd {
+  margin: 15px 0 0;
+  color: var(--maya-color-mist-100);
+  font-family: var(--maya-font-sans);
+  font-size: var(--maya-text-caption);
+  font-weight: var(--maya-weight-medium);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.footer .emergencyPhone:hover,
+.opd a:hover {
+  text-decoration: underline;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 50px 0 0 -8px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 50px;
+  border-radius: 25px;
+  font-family: var(--maya-font-sans);
+  font-size: var(--maya-text-caption);
+  font-weight: var(--maya-weight-medium);
+  line-height: 1.55;
+  transition: background-color var(--maya-duration-fast) ease, color var(--maya-duration-fast) ease;
+}
+
+.footer .pillSolid {
+  width: 284px;
+  background: var(--maya-color-white);
+  color: var(--maya-color-navy-900);
+}
+
+.footer .pillSolid:hover {
+  background: var(--maya-color-mist-100);
+}
+
+.footer .pillOutline {
+  width: 178px;
+  border: 1.5px solid var(--maya-color-grey-300);
+  color: var(--maya-color-white);
+}
+
+.footer .pillOutline:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- Link columns ---------- */
+.column {
+  padding-top: 22px;
+}
+
+.columnTitle {
+  margin: 0;
+  font-family: var(--maya-font-sans);
+  font-size: var(--maya-text-body);
+  font-weight: var(--maya-weight-medium);
+  line-height: 25.2px;
+}
+
+.columnList {
+  margin: 44.8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.columnLink {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--maya-font-body);
+  font-size: var(--maya-text-body-md);
+  line-height: 36px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.footer .columnLink:hover {
+  color: var(--maya-color-mist-100);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Bottom bar ---------- */
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 53px;
+  padding: 24px 0 35px;
+  border-top: 1px solid var(--maya-color-slate-700);
+  color: var(--maya-color-mist-200);
+  font-size: var(--maya-text-micro);
+  line-height: var(--maya-leading-micro);
+}
+
+.legal,
+.credit {
+  line-height: inherit;
+}
+
+.legal {
+  margin: 0;
+  font-family: var(--maya-font-sans);
+  font-weight: var(--maya-weight-medium);
+}
+
+.credit {
+  margin: 0;
+  font-family: var(--maya-font-body);
+  text-align: right;
+}
+
+.footer .credit a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1240px) {
+  .top {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 40px;
+  }
+
+  .about {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 40px;
+  }
+
+  .contactRow,
+  .pills {
+    margin-left: 0;
+  }
+
+  .column {
+    padding-top: 0;
+  }
+
+  .columnList {
+    margin-top: 12px;
+  }
+
+  .bottom {
+    flex-direction: column;
+  }
+
+  .credit {
+    text-align: left;
+  }
+}

@@ -1,0 +1,184 @@
+/* ==========================================================================
+   MAYA HOSPITAL BRAND KIT — design tokens
+   Source: Figma "Maya Hospital" lander (file xxpNLb5Mylivb0Nx4Cq4cG, node 100:558)
+
+   These are the single source of truth for colour, type, radius and spacing
+   across the whole codebase. Reference the semantic tokens (e.g.
+   var(--maya-color-primary)) rather than raw hex values. A typed mirror for
+   use in TS/JS lives in src/theme/tokens.ts — keep the two in sync.
+
+   Font families come from next/font (src/theme/fonts.ts), which defines the
+   --font-* variables on <html>.
+   ========================================================================== */
+
+:root {
+  /* ---------- Colour: brand ---------- */
+  --maya-color-navy-900: #12314e;   /* ink: headings, footer background */
+  --maya-color-navy-800: #123f7a;   /* primary brand: utility bar, primary buttons */
+  --maya-color-navy-750: #123d76;   /* recognition headline */
+  --maya-color-blue-700: #0062bd;   /* deep accent: links, eyebrows, accent tab */
+  --maya-color-blue-600: #0070d7;   /* action blue: CTA buttons, app icon */
+  --maya-color-blue-400: #39a0ff;   /* bright highlight */
+  --maya-color-blue-300: #2863a7;   /* muted mid blue (pattern tint base) */
+
+  /* ---------- Colour: neutrals / text ---------- */
+  --maya-color-slate-600: #50677d;  /* body / supporting text */
+  --maya-color-slate-650: #415e78;  /* fine print */
+  --maya-color-slate-700: #39556d;  /* captions on white, footer divider */
+  --maya-color-mist-100: #d9edff;   /* secondary text on navy */
+  --maya-color-mist-200: #d1e5f5;   /* legal text on navy */
+  --maya-color-grey-300: #d3d3d3;   /* outline button on navy */
+  --maya-color-white: #ffffff;
+  --maya-color-black: #000000;
+
+  /* ---------- Colour: surfaces & lines ---------- */
+  --maya-color-surface-50: #f6fafe;  /* section wash (patient stories) */
+  --maya-color-surface-100: #f5faff; /* hero fallback */
+  --maya-color-surface-150: #f1f7fd; /* recognition panel */
+  --maya-color-surface-200: #edf6ff; /* contact card */
+  --maya-color-line-100: #e1edf7;    /* dividers inside cards */
+  --maya-color-line-200: #dceaf7;    /* card borders */
+  --maya-color-line-300: #d9e8f5;    /* nav divider, department card border */
+  --maya-color-line-400: #c7e4ff;    /* alternate department card border */
+  --maya-color-star: #ffa200;        /* rating stars */
+  --maya-color-pattern-wash: rgba(40, 99, 167, 0.3);  /* monogram pattern section base */
+  --maya-color-pattern-monogram: #afc0d5;             /* monogram pattern marks */
+
+  /* ---------- Colour: semantic aliases ---------- */
+  --maya-color-primary: var(--maya-color-navy-800);
+  --maya-color-primary-strong: var(--maya-color-navy-900);
+  --maya-color-accent: var(--maya-color-blue-600);
+  --maya-color-accent-strong: var(--maya-color-blue-700);
+  --maya-color-heading: var(--maya-color-navy-900);
+  --maya-color-text: var(--maya-color-slate-600);
+  --maya-color-text-muted: var(--maya-color-slate-650);
+  --maya-color-border: var(--maya-color-line-200);
+  --maya-color-on-primary: var(--maya-color-white);
+
+  /* ---------- Gradients ---------- */
+  --maya-gradient-hero-overlay: linear-gradient(113.96deg, rgba(5, 44, 71, 0.492) 0%, rgba(10, 84, 131, 0.12) 83.333%);
+  --maya-gradient-wash: linear-gradient(114deg, #f6fbff 0%, #ffffff 83.333%);
+  --maya-gradient-wash-blue: linear-gradient(102.99deg, #ffffff 0%, #ecf6ff 83.333%);
+  --maya-gradient-wash-app: linear-gradient(110.19deg, #f7fbff 0%, #e5f2ff 89.286%);
+  --maya-gradient-navy-field: radial-gradient(120% 140% at 0% 0%, #123f7a 0%, #123d76 100%);
+  --maya-gradient-navy-deep: linear-gradient(121.39deg, #12314e 0%, #123f7a 89.286%);
+  --maya-gradient-card-cardiology: linear-gradient(127.87deg, #c9e5fd 0%, #add4fb 83.333%);
+  --maya-gradient-card-neurology: linear-gradient(127.87deg, #eaf9ff 0%, #c2e6f4 83.333%);
+  --maya-gradient-card-orthopaedics: linear-gradient(127.87deg, #e4eeff 0%, #cbdefa 83.333%);
+  --maya-gradient-card-paediatrics: linear-gradient(127.87deg, #ecfaff 0%, #c6eafa 83.333%);
+  --maya-gradient-card-general-medicine: linear-gradient(127.87deg, #e5f5fc 0%, #c1dfff 83.333%);
+  --maya-gradient-card-diagnostics: linear-gradient(127.87deg, #eaf2ff 0%, #c5dcff 83.333%);
+
+  /* ---------- Typography: families ---------- */
+  --maya-font-sans: var(--font-montserrat), "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --maya-font-body: var(--font-montserrat-alternates), "Montserrat Alternates", var(--maya-font-sans);
+  --maya-font-brand: var(--font-cinzel), "Cinzel", Georgia, "Times New Roman", serif;
+  --maya-font-devanagari: var(--font-anek-devanagari), "Anek Devanagari", "Noto Sans Devanagari", var(--maya-font-sans);
+
+  /* ---------- Typography: weights ---------- */
+  --maya-weight-regular: 400;
+  --maya-weight-medium: 500;
+  --maya-weight-bold: 700;
+
+  /* ---------- Typography: scale (size / line-height) ---------- */
+  --maya-text-display-xl: 75px;   --maya-leading-display-xl: 1.13;  /* hero headline */
+  --maya-text-display-lg: 50px;   --maya-leading-display-lg: 1.25;  /* feature band headline */
+  --maya-text-display-md: 44px;   --maya-leading-display-md: 1.25;  /* section title */
+  --maya-text-display-sm: 42px;   --maya-leading-display-sm: 54px;  /* recognition headline */
+  --maya-text-heading-lg: 30.667px; --maya-leading-heading-lg: 1.4; /* card title */
+  --maya-text-heading-md: 25px;   --maya-leading-heading-md: 1.25;  /* wordmark, sub-headline */
+  --maya-text-heading-sm: 22px;   --maya-leading-heading-sm: 1.25;
+  --maya-text-lead: 20px;         --maya-leading-lead: 1.4;         /* intro paragraph */
+  --maya-text-body-lg: 19px;      --maya-leading-body-lg: 1.65;
+  --maya-text-body: 18px;         --maya-leading-body: 1.45;
+  --maya-text-button: 17px;       --maya-leading-button: 1.4;
+  --maya-text-body-md: 16px;      --maya-leading-body-md: 1.55;
+  --maya-text-body-sm: 15px;      --maya-leading-body-sm: 1.55;
+  --maya-text-caption: 13px;      --maya-leading-caption: 1.45;
+  --maya-text-label: 12px;        --maya-leading-label: 1.4;
+  --maya-text-micro: 11px;        --maya-leading-micro: 1.4;
+  --maya-tracking-eyebrow: 0.08em;
+
+  /* ---------- Radius ---------- */
+  --maya-radius-xs: 6px;    /* emblem */
+  --maya-radius-sm: 10px;   /* buttons */
+  --maya-radius-md: 12px;   /* large button */
+  --maya-radius-lg: 20px;   /* cards */
+  --maya-radius-xl: 24px;   /* imagery */
+  --maya-radius-2xl: 30px;  /* split panels */
+  --maya-radius-3xl: 32px;  /* feature bands */
+  --maya-radius-tab: 50px;  /* edge tab */
+  --maya-radius-swoop: 96px;  /* CTA band swoop corner */
+  --maya-radius-swoop-lg: 148px; /* approach band swoop corner */
+  --maya-radius-pill: 999px;
+
+  /* ---------- Layout & spacing ---------- */
+  --maya-frame-max: 1440px;     /* design frame */
+  --maya-content-max: 1312px;   /* content column inside the frame */
+  --maya-gutter: 64px;          /* desktop side gutter */
+  --maya-gutter-mobile: 20px;
+  --maya-space-1: 4px;
+  --maya-space-2: 8px;
+  --maya-space-3: 12px;
+  --maya-space-4: 16px;
+  --maya-space-5: 24px;
+  --maya-space-6: 32px;
+  --maya-space-7: 40px;
+  --maya-space-8: 48px;
+  --maya-space-9: 64px;
+
+  /* ---------- Components ---------- */
+  --maya-button-height: 56px;
+  --maya-button-height-lg: 64px;
+  --maya-nav-height: 96px;
+  --maya-utility-bar-height: 34px;
+
+  /* ---------- Motion ---------- */
+  --maya-ease-out: cubic-bezier(0, 0, 0.58, 1);
+  --maya-ease-in-out: cubic-bezier(0.5, 0, 0.5, 1);
+  /* Spring easings. Fallbacks for browsers without linear(); the true damped
+     springs are defined in the @supports block below. Use them for movement
+     (translate, rotate, width) — never for scaling. */
+  --maya-ease-spring: cubic-bezier(0.22, 1, 0.36, 1.04);   /* ~4% overshoot: reveals, page transitions */
+  --maya-ease-spring-snappy: cubic-bezier(0.25, 1, 0.4, 1); /* settled: dropdowns, selection rings */
+  --maya-duration-fast: 200ms;
+  --maya-duration-reveal: 650ms;
+  --maya-duration-spring: 760ms;
+  --maya-duration-spring-snappy: 460ms;
+  --maya-reveal-distance: 18px;
+  --maya-reveal-stagger: 55ms;
+
+  /* ---------- Booking flow surfaces ----------
+     Gradient stops only; pair with an angle at the call site, e.g.
+     linear-gradient(123deg, var(--maya-gradient-surface-soft-stops)).  */
+  --maya-gradient-surface-strong-stops: #c9e5fd 0%, #add4fb 83.333%;  /* summary cards, date cards */
+  --maya-gradient-surface-soft-stops: #f7fbff 0%, #e5f2ff 89.286%;    /* choices, inputs */
+  --maya-gradient-surface-aqua-stops: #eaf9ff 0%, #c2e6f4 83.333%;    /* secondary language card */
+  --maya-color-success-wash: #e7f3ff;  /* confirmation tick backdrop */
+  --maya-color-danger: #b3261e;        /* validation messages */
+  --maya-radius-card: 30.667px;        /* booking cards */
+  --maya-booking-column: 892px;        /* booking flow content column */
+
+  /* ---------- Dropdowns (header menus, selects) ----------
+     Every dropdown in the product uses these so menus look and move alike. */
+  --maya-dropdown-bg: var(--maya-color-white);
+  --maya-dropdown-border: 1px solid var(--maya-color-line-300);
+  --maya-dropdown-radius: var(--maya-radius-md);
+  --maya-dropdown-shadow: 0 18px 40px rgba(18, 49, 78, 0.12);
+  --maya-dropdown-padding: 10px;
+  --maya-dropdown-item-padding: 10px 12px;
+  --maya-dropdown-item-radius: 8px;
+  --maya-dropdown-item-color: var(--maya-color-navy-900);
+  --maya-dropdown-item-hover-bg: var(--maya-color-surface-200);
+  --maya-dropdown-item-hover-color: var(--maya-color-blue-700);
+  --maya-dropdown-item-size: 15px;
+  --maya-dropdown-shift: 6px;   /* closed menus sit this far below their open position */
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* Damped springs (ζ = 0.72 and ζ = 0.86), sampled into linear(). */
+    --maya-ease-spring: linear(0, 0.027 2.8%, 0.096 5.6%, 0.19 8.3%, 0.297 11.1%, 0.408 13.9%, 0.517 16.7%, 0.617 19.4%, 0.707 22.2%, 0.785 25%, 0.85 27.8%, 0.904 30.6%, 0.947 33.3%, 0.979 36.1%, 1.003 38.9%, 1.019 41.7%, 1.03 44.4%, 1.036 47.2%, 1.038 50%, 1.038 52.8%, 1.036 55.6%, 1.032 58.3%, 1.028 61.1%, 1.024 63.9%, 1.02 66.7%, 1.016 69.4%, 1.012 72.2%, 1.009 75%, 1.007 77.8%, 1.004 80.6%, 1.003 83.3%, 1.001 86.1%, 1 88.9%, 0.999 91.7%, 0.999 94.4%, 0.999 97.2%, 1);
+    --maya-ease-spring-snappy: linear(0, 0.019 2.8%, 0.067 5.6%, 0.135 8.3%, 0.213 11.1%, 0.296 13.9%, 0.379 16.7%, 0.46 19.4%, 0.536 22.2%, 0.606 25%, 0.669 27.8%, 0.725 30.6%, 0.774 33.3%, 0.817 36.1%, 0.853 38.9%, 0.884 41.7%, 0.909 44.4%, 0.931 47.2%, 0.948 50%, 0.962 52.8%, 0.973 55.6%, 0.982 58.3%, 0.989 61.1%, 0.994 63.9%, 0.998 66.7%, 1.001 69.4%, 1.003 72.2%, 1.004 75%, 1.005 77.8%, 1.005 80.6%, 1.005 83.3%, 1.005 86.1%, 1.005 88.9%, 1.004 91.7%, 1.004 94.4%, 1.003 97.2%, 1);
+  }
+}
