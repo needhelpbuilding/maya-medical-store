@@ -47,3 +47,10 @@ export function photoUrl(path: string | null): string | null {
   if (!path || !isConfigured) return null;
   return supabase().storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
 }
+
+export const PRODUCT_BUCKET = "product-images";
+
+export function productImageUrl(path: string | null): string | null {
+  if (!path || !isConfigured) return null;
+  return supabase().storage.from(PRODUCT_BUCKET).getPublicUrl(path).data.publicUrl;
+}

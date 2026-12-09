@@ -2,7 +2,9 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { matches } from "@/lib/format";
+import type { Product } from "@/lib/types";
 import { ASSETS, HOSPITAL, tel } from "@/lib/site";
 import shared from "./shared.module.css";
 import styles from "./SiteHeader.module.css";
@@ -10,8 +12,6 @@ import styles from "./SiteHeader.module.css";
 const LINKS = [
   { label: "Hospital", href: HOSPITAL.website, external: true },
   { label: "Weekly stock", href: "/#stock" },
-  { label: "Pharmacists", href: "/#pharmacists" },
-  { label: "Store details", href: "/#store" },
 ];
 
 /** Fired on window when the header search runs; the price list listens for it. */
@@ -32,52 +32,147 @@ function SearchIcon() {
   );
 }
 
-function LoginIcon() {
+function UserIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M10 16l4-4-4-4M14 12H4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
 
-function SearchForm({ id, className, onDone }: { id: string; className?: string; onDone?: () => void }) {
+type Suggestion = { id: string; name: string; sub: string };
+
+function useSuggestions(query: string, products: Product[]): Suggestion[] {
+  return useMemo(() => {
+    const q = query.trim();
+    if (!q) return [];
+    const seen = new Set<string>();
+    const out: Suggestion[] = [];
+    for (const p of products) {
+      if (!matches(q, p.brand_name, p.generic_name, p.manufacturer)) continue;
+      const key = p.brand_name.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ id: p.id, name: p.brand_name, sub: `${p.generic_name} · ${p.manufacturer}` });
+      if (out.length === 6) break;
+    }
+    return out;
+  }, [query, products]);
+}
+
+function SearchForm({
+  id,
+  products,
+  className,
+  onDone,
+}: {
+  id: string;
+  products: Product[];
+  className?: string;
+  onDone?: () => void;
+}) {
   const [query, setQuery] = useState("");
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    runSearch(query);
+  const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState(-1);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const list = useSuggestions(query, products);
+  const open = focused && list.length > 0;
+  const listId = `${id}-suggestions`;
+
+  const run = (q: string) => {
+    runSearch(q);
+    setFocused(false);
+    setActive(-1);
+    inputRef.current?.blur();
     onDone?.();
   };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    run(active >= 0 && list[active] ? list[active].name : query);
+    if (active >= 0 && list[active]) setQuery(list[active].name);
+  };
+
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown" && list.length) {
+      e.preventDefault();
+      setFocused(true);
+      setActive((i) => (i + 1) % list.length);
+    } else if (e.key === "ArrowUp" && list.length) {
+      e.preventDefault();
+      setActive((i) => (i <= 0 ? list.length - 1 : i - 1));
+    } else if (e.key === "Escape") {
+      setFocused(false);
+      setActive(-1);
+    }
+  };
+
   return (
-    <form role="search" className={`${styles.search} ${className ?? ""}`} onSubmit={submit}>
+    <form
+      role="search"
+      className={`${styles.search} ${className ?? ""}`}
+      data-expanded={focused ? "true" : undefined}
+      onSubmit={submit}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setFocused(false);
+          setActive(-1);
+        }
+      }}
+    >
       <label htmlFor={id} className={shared.visuallyHidden}>
         Search medicines
       </label>
       <input
+        ref={inputRef}
         id={id}
         type="search"
         className={styles.searchInput}
         placeholder="Search medicines"
         autoComplete="off"
         maxLength={80}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setActive(-1);
+        }}
+        onKeyDown={onKeyDown}
       />
       <button type="submit" className={`${styles.searchButton} square-keep`} aria-label="Search">
         <SearchIcon />
       </button>
+      <ul id={listId} role="listbox" className={styles.suggest} hidden={!open} aria-label="Suggestions">
+        {list.map((s, i) => (
+          <li
+            key={s.id}
+            id={`${listId}-${i}`}
+            role="option"
+            aria-selected={i === active}
+            onMouseDown={(e) => e.preventDefault()}
+            onMouseEnter={() => setActive(i)}
+            onClick={() => {
+              setQuery(s.name);
+              run(s.name);
+            }}
+          >
+            <span className={styles.suggestName}>{s.name}</span>
+            <span className={styles.suggestSub}>{s.sub}</span>
+          </li>
+        ))}
+      </ul>
     </form>
   );
 }
 
 /** The lander's header (utility bar + nav), carrying the medical store's links. */
-export default function SiteHeader() {
+export default function SiteHeader({ products = [] }: { products?: Product[] }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -129,10 +224,12 @@ export default function SiteHeader() {
             )}
           </div>
 
-          <SearchForm id="nav-search" className={styles.cta} />
+          <div className={`${styles.cta} ${styles.searchSlot}`}>
+            <SearchForm id="nav-search" products={products} />
+          </div>
 
           <Link href="/admin" className={styles.login} aria-label="Admin login" title="Admin login">
-            <LoginIcon />
+            <UserIcon />
           </Link>
 
           <button
@@ -148,7 +245,7 @@ export default function SiteHeader() {
         </div>
 
         <div id="site-mobile-menu" className={styles.mobileMenu} data-open={open} hidden={!open}>
-          <SearchForm id="menu-search" onDone={() => setOpen(false)} />
+          <SearchForm id="menu-search" products={products} onDone={() => setOpen(false)} />
           {LINKS.map((l) =>
             l.external ? (
               <a key={l.href} href={l.href}>
@@ -161,7 +258,7 @@ export default function SiteHeader() {
             ),
           )}
           <Link href="/admin" className={styles.menuLogin} onClick={() => setOpen(false)}>
-            <LoginIcon />
+            <UserIcon />
             Admin login
           </Link>
         </div>

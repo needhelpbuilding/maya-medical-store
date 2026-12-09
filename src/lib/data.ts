@@ -2,7 +2,7 @@ import { supabase } from "./supabase";
 import type { AuditEntry, Pharmacist, PharmacyProfile, Product } from "./types";
 
 const PRODUCT_COLS =
-  "id, category, manufacturer, brand_name, generic_name, pack_size, ptr, ptc, stock_qty, stock_updated_at, is_listed, updated_at";
+  "id, category, manufacturer, brand_name, generic_name, pack_size, ptr, ptc, stock_qty, stock_updated_at, is_listed, image_path, updated_at";
 const PHARMACIST_COLS = "id, name, registration_number, qualification, shift, photo_path, is_active, sort_order, updated_at";
 const PROFILE_COLS = "name, address, drug_license_no, gstin, phone, email, hours, stock_checked_at, updated_at";
 

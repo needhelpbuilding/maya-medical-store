@@ -1,15 +1,16 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { friendlyError } from "@/lib/data";
 import { rupees } from "@/lib/format";
-import { supabase } from "@/lib/supabase";
+import { PRODUCT_BUCKET, productImageUrl, supabase } from "@/lib/supabase";
 import { CATEGORIES, categoryLabel, type Category, type Product, type ProductInput } from "@/lib/types";
-import { clean, isMoney, isQty, len } from "@/lib/validate";
+import { MAX_PHOTO_BYTES, PHOTO_TYPES, clean, isMoney, isQty, len, sniffImage } from "@/lib/validate";
 import FlowShell, { Arrow, Check, FieldError, Heading, Lead, Nav, PrimaryButton, TextField, flow, focusFirstInvalid, rv } from "./FlowShell";
 import styles from "./Admin.module.css";
 
-const CRUMBS = ["Product", "Prices", "Stock", "Review", "Saved"];
+const CRUMBS = ["Product", "Photo", "Prices", "Stock", "Review", "Saved"];
 
 interface Draft {
   category: Category;
@@ -35,7 +36,7 @@ const fromProduct = (p: Product | null): Draft => ({
   is_listed: p?.is_listed ?? true,
 });
 
-const toInput = (d: Draft): ProductInput => ({
+const toInput = (d: Draft, image_path: string | null): ProductInput => ({
   category: d.category,
   manufacturer: clean(d.manufacturer),
   brand_name: clean(d.brand_name),
@@ -45,6 +46,7 @@ const toInput = (d: Draft): ProductInput => ({
   ptc: Number(d.ptc),
   stock_qty: Number(d.stock_qty || 0),
   is_listed: d.is_listed,
+  image_path,
 });
 
 /** Add or edit one price-list item, one question per screen. */
@@ -57,12 +59,21 @@ export default function ProductFlow({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const [id, setId] = useState(() => product?.id ?? crypto.randomUUID());
   const [d, setD] = useState<Draft>(() => fromProduct(product));
+  const [file, setFile] = useState<{ blob: File; ext: "jpg" | "png" | "webp" } | null>(null);
+  const [removeImage, setRemoveImage] = useState(false);
   const [step, setStep] = useState(1);
   const [dir, setDir] = useState<"fwd" | "back">("fwd");
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
   const editing = Boolean(product);
+
+  const preview = useMemo(() => (file ? URL.createObjectURL(file.blob) : null), [file]);
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
+  const currentImage = removeImage ? null : preview ?? productImageUrl(product?.image_path ?? null);
 
   const set = (patch: Partial<Draft>) => setD((s) => ({ ...s, ...patch }));
   const go = (n: number) => {
@@ -74,22 +85,44 @@ export default function ProductFlow({
     if (busy) return;
     setBusy(true);
     setSaveError("");
-    const input = toInput(d);
-    const db = supabase().from("products");
-    const res = product
-      ? await db.update(input).eq("id", product.id).eq("updated_at", product.updated_at).select("id")
-      : await db.insert(input).select("id");
+    const client = supabase();
+    const oldPath = product?.image_path ?? null;
+    let image_path: string | null = removeImage ? null : oldPath;
+
+    try {
+      if (file) {
+        const path = `${id}/${crypto.randomUUID()}.${file.ext}`;
+        const { error } = await client.storage.from(PRODUCT_BUCKET).upload(path, file.blob, {
+          contentType: file.blob.type,
+          cacheControl: "31536000",
+          upsert: false,
+        });
+        if (error) throw error;
+        image_path = path;
+      }
+      const input = toInput(d, image_path);
+      const db = client.from("products");
+      const res = product
+        ? await db.update(input).eq("id", product.id).eq("updated_at", product.updated_at).select("id")
+        : await db.insert({ id, ...input }).select("id");
+      if (res.error) throw res.error;
+      if (!res.data?.length) {
+        if (file && image_path) await client.storage.from(PRODUCT_BUCKET).remove([image_path]);
+        setSaveError("Not saved: this item was changed by someone else, or your session lost permission. Close and reload.");
+        setBusy(false);
+        return;
+      }
+      // The old image is no longer referenced.
+      if (oldPath && oldPath !== image_path) await client.storage.from(PRODUCT_BUCKET).remove([oldPath]);
+    } catch (e) {
+      if (file && image_path && image_path !== oldPath) await client.storage.from(PRODUCT_BUCKET).remove([image_path]);
+      setSaveError(friendlyError(e));
+      setBusy(false);
+      return;
+    }
     setBusy(false);
-    if (res.error) {
-      setSaveError(friendlyError(res.error));
-      return;
-    }
-    if (!res.data?.length) {
-      setSaveError("Not saved: this item was changed by someone else, or your session lost permission. Close and reload.");
-      return;
-    }
     onSaved();
-    go(5);
+    go(6);
   };
 
   const shell = (children: React.ReactNode) => (
@@ -98,7 +131,7 @@ export default function ProductFlow({
       crumbRoot={editing ? "Edit item" : "Add item"}
       crumb={CRUMBS[step - 1]}
       step={step}
-      total={5}
+      total={6}
       onExit={onClose}
       view={step}
       dir={dir}
@@ -109,28 +142,53 @@ export default function ProductFlow({
   );
 
   if (step === 1) return shell(<StepProduct d={d} set={set} next={() => go(2)} />);
-  if (step === 2) return shell(<StepPrices d={d} set={set} back={() => go(1)} next={() => go(3)} />);
-  if (step === 3) return shell(<StepStock d={d} set={set} back={() => go(2)} next={() => go(4)} />);
-  if (step === 4)
+  if (step === 2)
+    return shell(
+      <StepImage
+        current={currentImage}
+        onPick={(f) => {
+          setFile(f);
+          setRemoveImage(false);
+        }}
+        onRemove={() => {
+          setFile(null);
+          setRemoveImage(true);
+        }}
+        back={() => go(1)}
+        next={() => go(3)}
+      />,
+    );
+  if (step === 3) return shell(<StepPrices d={d} set={set} back={() => go(2)} next={() => go(4)} />);
+  if (step === 4) return shell(<StepStock d={d} set={set} back={() => go(3)} next={() => go(5)} />);
+  if (step === 5)
     return shell(
       <>
-        <Heading n={4} crumb={CRUMBS[3]}>
+        <Heading n={5} crumb={CRUMBS[4]}>
           Check before saving
         </Heading>
         <Lead>This is how the item will appear on the public price list.</Lead>
 
-        <div className={flow.summary} {...rv(2)}>
-          <div className={`${flow.summaryHead} ${styles.headEnd}`}>
-            <button type="button" className={`${flow.textLink} ${flow.editLink} square-keep`} onClick={() => go(1)}>
-              Edit product
-            </button>
+        <div className={`${flow.summary} ${styles.productSummary}`} {...rv(2)}>
+          {currentImage ? (
+            <img className={styles.productPhoto} src={currentImage} alt="" width={124} height={124} />
+          ) : (
+            <span className={styles.productPhoto} aria-hidden="true">
+              No photo
+            </span>
+          )}
+          <div>
+            <div className={`${flow.summaryHead} ${styles.headEnd}`}>
+              <button type="button" className={`${flow.textLink} ${flow.editLink} square-keep`} onClick={() => go(1)}>
+                Edit product
+              </button>
+            </div>
+            <p className={flow.summaryName}>{clean(d.brand_name)}</p>
+            <p className={flow.summaryDept}>{clean(d.generic_name)}</p>
+            <p className={flow.summaryPlace}>
+              {categoryLabel(d.category)} · {clean(d.manufacturer)}
+              {d.pack_size && ` · ${clean(d.pack_size)}`}
+            </p>
           </div>
-          <p className={flow.summaryName}>{clean(d.brand_name)}</p>
-          <p className={flow.summaryDept}>{clean(d.generic_name)}</p>
-          <p className={flow.summaryPlace}>
-            {categoryLabel(d.category)} · {clean(d.manufacturer)}
-            {d.pack_size && ` · ${clean(d.pack_size)}`}
-          </p>
         </div>
 
         <div className={flow.split}>
@@ -145,14 +203,14 @@ export default function ProductFlow({
                 <dd>{rupees(Number(d.ptc))}</dd>
               </div>
             </dl>
-            <button type="button" className={`${flow.textLink} ${styles.cardLink} square-keep`} onClick={() => go(2)}>
+            <button type="button" className={`${flow.textLink} ${styles.cardLink} square-keep`} onClick={() => go(3)}>
               Edit prices
             </button>
           </div>
           <div className={flow.patientCard} {...rv(4)}>
             <p className={styles.reviewBig}>{Number(d.stock_qty || 0).toLocaleString("en-IN")}</p>
             <p className={flow.noteSm}>In stock · {d.is_listed ? "shown on the public list" : "hidden from the public list"}</p>
-            <button type="button" className={`${flow.textLink} ${styles.cardLink} square-keep`} onClick={() => go(3)}>
+            <button type="button" className={`${flow.textLink} ${styles.cardLink} square-keep`} onClick={() => go(4)}>
               Edit stock
             </button>
           </div>
@@ -162,7 +220,7 @@ export default function ProductFlow({
           {saveError}
         </FieldError>
 
-        <Nav onBack={() => go(3)} i={5}>
+        <Nav onBack={() => go(4)} i={5}>
           <PrimaryButton onClick={save} busy={busy} width={240} i={6}>
             {busy ? "Saving" : editing ? "Save changes" : "Add to price list"}
           </PrimaryButton>
@@ -190,6 +248,9 @@ export default function ProductFlow({
             className={`${flow.back} square-keep`}
             onClick={() => {
               setD(fromProduct(null));
+              setId(crypto.randomUUID());
+              setFile(null);
+              setRemoveImage(false);
               go(1);
             }}
             {...rv(3)}
@@ -254,7 +315,7 @@ function StepProduct({ d, set, next }: StepArgs) {
 
       <Nav i={6}>
         <PrimaryButton type="submit" width={220} i={7}>
-          Prices{"  "}
+          Photo{"  "}
           <Arrow />
         </PrimaryButton>
       </Nav>
@@ -284,7 +345,7 @@ function StepPrices({ d, set, back, next }: StepArgs) {
   };
   return (
     <form className={flow.form} onSubmit={submit} noValidate>
-      <Heading n={2} crumb={CRUMBS[1]}>
+      <Heading n={3} crumb={CRUMBS[2]}>
         Set the two prices
       </Heading>
       <Lead>PTR is what the hospital pharmacy pays the manufacturer. PTC is what the patient pays.</Lead>
@@ -333,7 +394,7 @@ function StepStock({ d, set, back, next }: StepArgs) {
   };
   return (
     <form className={flow.form} onSubmit={submit} noValidate>
-      <Heading n={3} crumb={CRUMBS[2]}>
+      <Heading n={4} crumb={CRUMBS[3]}>
         How many are in stock this week?
       </Heading>
       <Lead>Count in the same unit as the pack above. Updating this records today as the stock date.</Lead>
@@ -351,5 +412,77 @@ function StepStock({ d, set, back, next }: StepArgs) {
         </PrimaryButton>
       </Nav>
     </form>
+  );
+}
+
+function StepImage({
+  current,
+  onPick,
+  onRemove,
+  back,
+  next,
+}: {
+  current: string | null;
+  onPick: (f: { blob: File; ext: "jpg" | "png" | "webp" }) => void;
+  onRemove: () => void;
+  back: () => void;
+  next: () => void;
+}) {
+  const [error, setError] = useState("");
+
+  const pick = async (f: File | undefined) => {
+    setError("");
+    if (!f) return;
+    if (!PHOTO_TYPES[f.type]) return setError("Use a JPG, PNG or WebP image.");
+    if (f.size > MAX_PHOTO_BYTES) return setError("The image must be 2 MB or smaller.");
+    const real = await sniffImage(f);
+    if (!real || real !== PHOTO_TYPES[f.type]) return setError("This file is not a real image. Choose another.");
+    onPick({ blob: f, ext: real });
+  };
+
+  return (
+    <>
+      <Heading n={2} crumb={CRUMBS[1]}>
+        Add a product photo
+      </Heading>
+      <Lead>Optional. A clear photo of the pack on a plain background. JPG, PNG or WebP, up to 2 MB.</Lead>
+      <div className={styles.photoRow} {...rv(2)}>
+        {current ? (
+          <img className={styles.productPhoto} src={current} alt="Selected product photo" width={124} height={124} />
+        ) : (
+          <span className={styles.productPhoto} aria-hidden="true">
+            No photo
+          </span>
+        )}
+        <div className={styles.photoActions}>
+          <label className={`${styles.upload} square-keep`}>
+            <input
+              className={flow.srInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => {
+                pick(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            {current ? "Choose a different photo" : "Choose a photo"}
+          </label>
+          {current && (
+            <button type="button" className={`${flow.textLink} square-keep`} onClick={onRemove}>
+              Remove photo
+            </button>
+          )}
+        </div>
+      </div>
+      <FieldError id="image-error" show={Boolean(error)}>
+        {error}
+      </FieldError>
+      <Nav onBack={back} i={3}>
+        <PrimaryButton onClick={next} width={220} i={4}>
+          Prices{"  "}
+          <Arrow />
+        </PrimaryButton>
+      </Nav>
+    </>
   );
 }

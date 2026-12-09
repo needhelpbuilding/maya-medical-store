@@ -3,9 +3,9 @@ import styles from "./Approach.module.css";
 
 /** The Maya Hospital lander's navy "approach" band (founder portrait + three points), in pharmacy words. */
 const POINTS = [
-  { n: "01", title: "Price list", body: "PTR and PTC for every item." },
-  { n: "02", title: "Pharmacists", body: "Names and registration numbers." },
-  { n: "03", title: "Weekly stock", body: "Quantities updated every week." },
+  { n: "01", title: "Genuine medicines", body: "Sourced from licensed manufacturers and distributors." },
+  { n: "02", title: "Qualified pharmacists", body: "Registered professionals guide every purchase." },
+  { n: "03", title: "Fair, open pricing", body: "Purchase and sale prices published for every item." },
 ];
 
 export default function Approach() {
@@ -18,14 +18,14 @@ export default function Approach() {
 
           <div className={styles.copy}>
             <h2 id="approach-title" className={styles.title}>
-              About Maya{" "}
+              Care you can{" "}
               <br />
-              Medical Store
+              rely on.
             </h2>
             <p className={styles.lead}>
-              The pharmacy at Maya Hospital, Lakhimpur Kheri.{" "}
+              The pharmacy of Maya Hospital, Lakhimpur Kheri, held to{" "}
               <br />
-              This page lists what it sells and who runs it.
+              the same standards of care, safety and trust as our wards.
             </p>
 
             <ol className={styles.principles}>

@@ -225,6 +225,7 @@
 
 /* ---------- Search bar (navbar + mobile menu) ---------- */
 .search {
+  position: relative;
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -285,6 +286,78 @@
 
 .search .searchButton:hover {
   background: var(--maya-color-navy-900);
+}
+
+/* In the navbar the bar sits in a fixed slot and widens over the links while in use. */
+.searchSlot {
+  position: relative;
+  height: var(--maya-button-height);
+}
+
+.searchSlot > .search {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 5;
+  width: 100%;
+  transition:
+    width 280ms var(--maya-ease-out),
+    border-color var(--maya-duration-fast) ease,
+    box-shadow var(--maya-duration-fast) ease;
+}
+
+.searchSlot > .search[data-expanded="true"] {
+  width: 460px;
+  box-shadow: 0 16px 40px rgba(18, 49, 78, 0.14);
+}
+
+/* Suggestions */
+.suggest {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  z-index: 6;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--maya-color-line-300);
+  border-radius: var(--maya-radius-sm);
+  background: var(--maya-color-white);
+  box-shadow: 0 18px 40px rgba(18, 49, 78, 0.14);
+  list-style: none;
+}
+
+.suggest[hidden] {
+  display: none;
+}
+
+.suggest li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.suggest li[aria-selected="true"] {
+  background: var(--maya-color-surface-100);
+}
+
+.suggestName {
+  color: var(--maya-color-navy-900);
+  font-family: var(--maya-font-sans);
+  font-size: 15px;
+  font-weight: var(--maya-weight-medium);
+}
+
+.suggestSub {
+  overflow: hidden;
+  color: var(--maya-color-text);
+  font-family: var(--maya-font-body);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* ---------- Admin login icon ---------- */
@@ -373,18 +446,30 @@
   display: none;
 }
 
-@media (max-width: 1240px) {
+@media (max-width: 1360px) {
   .links > :nth-child(n + 2) {
-    margin-left: 28px;
+    margin-left: 24px;
   }
 
   .cta {
-    width: 220px;
-    margin-left: 32px;
+    width: 216px;
+    margin-left: 24px;
+  }
+
+  .searchSlot .searchInput {
+    font-size: 15px;
+  }
+
+  .login {
+    margin-left: 8px;
+  }
+
+  .searchSlot > .search[data-expanded="true"] {
+    width: 380px;
   }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1180px) {
   .utilityLeft {
     display: none;
   }

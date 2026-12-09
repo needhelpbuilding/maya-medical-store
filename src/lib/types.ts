@@ -20,12 +20,13 @@ export interface Product {
   stock_qty: number;
   stock_updated_at: string;
   is_listed: boolean;
+  image_path: string | null;
   updated_at: string;
 }
 
 export type ProductInput = Pick<
   Product,
-  "category" | "manufacturer" | "brand_name" | "generic_name" | "pack_size" | "ptr" | "ptc" | "stock_qty" | "is_listed"
+  "category" | "manufacturer" | "brand_name" | "generic_name" | "pack_size" | "ptr" | "ptc" | "stock_qty" | "is_listed" | "image_path"
 >;
 
 export interface Pharmacist {

@@ -621,3 +621,29 @@
 .headEnd {
   justify-content: flex-end;
 }
+
+/* Product photo preview: square, the whole pack visible. */
+.productPhoto {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 124px;
+  height: 124px;
+  border-radius: var(--maya-radius-lg);
+  background: var(--maya-color-white);
+  color: var(--maya-color-slate-600);
+  font-size: var(--maya-text-label);
+  object-fit: contain;
+}
+
+.productSummary {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.productSummary > div {
+  flex: 1;
+  min-width: 0;
+}

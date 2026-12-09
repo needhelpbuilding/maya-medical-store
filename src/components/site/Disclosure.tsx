@@ -5,9 +5,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchPharmacists, fetchProducts, fetchProfile } from "@/lib/data";
 import { dateOnly, matches, rupees } from "@/lib/format";
 import { HOSPITAL } from "@/lib/site";
-import { isConfigured, photoUrl } from "@/lib/supabase";
-import { CATEGORIES, categoryLabel, type Category, type Pharmacist, type PharmacyProfile, type Product } from "@/lib/types";
+import { useScrollLock } from "@/lib/useScrollLock";
+import { isConfigured, photoUrl, productImageUrl } from "@/lib/supabase";
+import {
+  CATEGORIES,
+  categoryLabel,
+  type Category,
+  type Pharmacist,
+  type PharmacyProfile,
+  type Product,
+} from "@/lib/types";
 import Approach from "./Approach";
+import ContactCard from "./ContactCard";
 import SiteFooter from "./SiteFooter";
 import SiteHeader, { SEARCH_EVENT } from "./SiteHeader";
 import shared from "./shared.module.css";
@@ -56,7 +65,7 @@ export default function Disclosure() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader products={products} />
       <main>
         <section className={styles.hero} aria-labelledby="hero-title">
           {/* The hospital itself, as the backdrop. */}
@@ -68,8 +77,8 @@ export default function Disclosure() {
                 price list and stock
               </h1>
               <p className={styles.heroLead}>
-                Prices of medicines, medical devices and nutraceuticals sold at the Maya Hospital pharmacy, the
-                weekly stock, and the registered pharmacists, published as directed by UPFSDA.
+                Prices of medicines, medical devices and nutraceuticals sold at the Maya Hospital pharmacy, the weekly
+                stock, and the registered pharmacists, published as directed by UPFSDA.
               </p>
               <div className={styles.heroActions}>
                 <a href="#prices" className={`${shared.button} ${shared.navy}`}>
@@ -104,34 +113,12 @@ export default function Disclosure() {
   );
 }
 
-/* ---------- Metrics (count up when scrolled into view) ---------- */
+/* ---------- Metrics ---------- */
 
-function useCountUp(target: number, run: boolean, ms = 1400) {
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    if (!run) return;
-    // Reduced motion: jump straight to the number on the first frame.
-    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms;
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
-      setValue(Math.round(target * (1 - Math.pow(1 - t, 3))));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target, run, ms]);
-  return value;
-}
-
-function Metric({ target, run, suffix = "", label }: { target: number | null; run: boolean; suffix?: string; label: string }) {
-  const n = useCountUp(target ?? 0, run && target !== null);
+function Metric({ value, label }: { value: string; label: string }) {
   return (
     <li className={styles.metric}>
-      <span className={styles.metricValue}>
-        {target === null ? "—" : `${n.toLocaleString("en-IN")}${suffix}`}
-      </span>
+      <span className={styles.metricValue}>{value}</span>
       <span className={styles.metricLabel}>{label}</span>
     </li>
   );
@@ -139,28 +126,26 @@ function Metric({ target, run, suffix = "", label }: { target: number | null; ru
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function Metrics({ ready, items, pharmacists, lastStock }: { ready: boolean; items: number; pharmacists: number; lastStock: string | null }) {
-  const ref = useRef<HTMLElement>(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: 0.4 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  const run = ready && seen;
+function Metrics({
+  ready,
+  items,
+  pharmacists,
+  lastStock,
+}: {
+  ready: boolean;
+  items: number;
+  pharmacists: number;
+  lastStock: string | null;
+}) {
   const stock = lastStock ? new Date(lastStock) : null;
   return (
-    <section ref={ref} className={styles.metrics} aria-label="At a glance">
+    <section className={styles.metrics} aria-label="At a glance">
       <div className={shared.container}>
         <ul className={styles.metricList}>
-          <Metric target={ready ? items : null} run={run} label="Items listed" />
-          <Metric target={ready ? pharmacists : null} run={run} label="Registered pharmacists" />
+          <Metric value={ready ? items.toLocaleString("en-IN") : "—"} label="Items listed" />
+          <Metric value={ready ? String(pharmacists) : "—"} label="Registered pharmacists" />
           <Metric
-            target={ready && stock ? stock.getDate() : null}
-            run={run}
-            suffix={stock ? ` ${MONTHS[stock.getMonth()]}` : ""}
+            value={ready && stock ? `${stock.getDate()} ${MONTHS[stock.getMonth()]}` : "—"}
             label="Stock last updated"
           />
         </ul>
@@ -226,13 +211,104 @@ function useFiltered(products: Product[], listen = false) {
   };
 }
 
+function FunnelIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M4 5h16l-6.2 7.4v5.4l-3.6 1.8v-7.2L4 5Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** "Filter" button that opens a dialog for choosing the product type. */
+function FilterButton({ id, f }: { id: string; f: ReturnType<typeof useFiltered> }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  useScrollLock(open);
+  const active = f.cat !== "all";
+  const label = active ? CATEGORIES.find((c) => c.value === f.cat)?.label : null;
+
+  const show = () => {
+    ref.current?.showModal();
+    setOpen(true);
+  };
+  const close = () => ref.current?.close();
+
+  return (
+    <>
+      <button
+        type="button"
+        className={`${styles.filterButton} square-keep`}
+        aria-haspopup="dialog"
+        aria-controls={`${id}-filter`}
+        data-active={active ? "true" : undefined}
+        onClick={show}
+      >
+        <FunnelIcon />
+        <span>{label ? `Filter: ${label}` : "Filter"}</span>
+      </button>
+
+      <dialog
+        id={`${id}-filter`}
+        ref={ref}
+        className={styles.filterDialog}
+        aria-labelledby={`${id}-filter-title`}
+        onClose={() => setOpen(false)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) close();
+        }}
+      >
+        <div className={styles.filterHead}>
+          <h3 id={`${id}-filter-title`} className={styles.filterTitle}>
+            Filter items
+          </h3>
+          <button type="button" className={`${styles.filterClose} square-keep`} aria-label="Close" onClick={close}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+        <fieldset className={styles.filterGroup}>
+          <legend>Type</legend>
+          {[{ value: "all" as const, label: "All items" }, ...CATEGORIES].map((c) => (
+            <label key={c.value} className={styles.filterOption}>
+              <input type="radio" name={`${id}-type`} checked={f.cat === c.value} onChange={() => f.setCat(c.value)} />
+              <span>{c.label}</span>
+            </label>
+          ))}
+        </fieldset>
+        <div className={styles.filterFoot}>
+          <button
+            type="button"
+            className={`${styles.filterClear} square-keep`}
+            onClick={() => f.setCat("all")}
+            disabled={!active}
+          >
+            Clear
+          </button>
+          <button type="button" className={`${styles.filterApply} square-keep`} onClick={close}>
+            Show {f.rows.length.toLocaleString("en-IN")} {f.rows.length === 1 ? "item" : "items"}
+          </button>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 function Toolbar({ id, f }: { id: string; f: ReturnType<typeof useFiltered> }) {
   return (
     <div className={styles.toolbar} data-no-print>
       <label className={styles.search}>
         <span className={shared.visuallyHidden}>Search by brand, generic name or manufacturer</span>
         <span className={styles.searchIcon} aria-hidden="true">
-          ⌕
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+            <path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
         </span>
         <input
           id={`${id}-search`}
@@ -244,19 +320,7 @@ function Toolbar({ id, f }: { id: string; f: ReturnType<typeof useFiltered> }) {
           onChange={(e) => f.setQuery(e.target.value)}
         />
       </label>
-      <div className={styles.chips} role="group" aria-label="Filter by type">
-        {[{ value: "all" as const, label: "All" }, ...CATEGORIES].map((c) => (
-          <button
-            key={c.value}
-            type="button"
-            className={styles.chip}
-            aria-pressed={f.cat === c.value}
-            onClick={() => f.setCat(c.value)}
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
+      <FilterButton id={id} f={f} />
       <p className={styles.count} aria-live="polite">
         {f.rows.length.toLocaleString("en-IN")} {f.rows.length === 1 ? "item" : "items"}
       </p>
@@ -285,6 +349,57 @@ function Empty({ query }: { query: string }) {
 
 /* ---------- Price list ---------- */
 
+function PackIcon() {
+  return (
+    <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <rect x="9" y="14" width="30" height="26" rx="4" stroke="currentColor" strokeWidth="2" />
+      <path d="M15 14V10a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4" stroke="currentColor" strokeWidth="2" />
+      <path d="M24 21v12M18 27h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** One price-list item, shown like a store product: image, names, then the two prices. */
+function ProductCard({ p }: { p: Product }) {
+  const img = productImageUrl(p.image_path);
+  return (
+    <li className={styles.product}>
+      <div className={styles.productMedia}>
+        {img ? (
+          <img src={img} alt={`${p.brand_name} pack`} width={320} height={240} loading="lazy" decoding="async" />
+        ) : (
+          <span className={styles.productPlaceholder}>
+            <PackIcon />
+          </span>
+        )}
+      </div>
+      <div className={styles.productBody}>
+        <h3 className={styles.productName}>{p.brand_name}</h3>
+        <p className={styles.productGeneric}>{p.generic_name}</p>
+        <p className={styles.productMeta}>
+          {[p.category !== "medicine" ? categoryLabel(p.category) : "", p.manufacturer, p.pack_size]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        <dl className={styles.productPrices}>
+          <div>
+            <dt>
+              PTR <span>Price to Retail</span>
+            </dt>
+            <dd>{rupees(p.ptr)}</dd>
+          </div>
+          <div className={styles.productPtc}>
+            <dt>
+              PTC <span>Price to Consumer</span>
+            </dt>
+            <dd>{rupees(p.ptc)}</dd>
+          </div>
+        </dl>
+      </div>
+    </li>
+  );
+}
+
 function PriceList({ products, state }: { products: Product[]; state: Load }) {
   const f = useFiltered(products, true);
   return (
@@ -299,54 +414,18 @@ function PriceList({ products, state }: { products: Product[]; state: Load }) {
           </p>
         </header>
 
+        <Toolbar id="prices" f={f} />
+
         {state !== "ready" ? (
           <Status state={state} />
-        ) : (
-          <Toolbar id="prices" f={f} />
-        )}
-
-        {state !== "ready" ? null : f.rows.length === 0 ? (
+        ) : f.rows.length === 0 ? (
           <Empty query={f.query} />
         ) : (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">Manufacturer name</th>
-                  <th scope="col">Brand name</th>
-                  <th scope="col">Generic drug name</th>
-                  <th scope="col">Pack</th>
-                  <th scope="col" className={styles.num}>
-                    PTR
-                    <span>Price to Retail (Hospital)</span>
-                  </th>
-                  <th scope="col" className={styles.num}>
-                    PTC
-                    <span>Price to Consumer</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {f.shown.map((p) => (
-                  <tr key={p.id}>
-                    <td data-label="Manufacturer">{p.manufacturer}</td>
-                    <td data-label="Brand" className={styles.brandCell}>
-                      {p.brand_name}
-                      {p.category !== "medicine" && <span className={styles.tag}>{categoryLabel(p.category)}</span>}
-                    </td>
-                    <td data-label="Generic">{p.generic_name}</td>
-                    <td data-label="Pack">{p.pack_size || "—"}</td>
-                    <td data-label="PTR" className={styles.num}>
-                      {rupees(p.ptr)}
-                    </td>
-                    <td data-label="PTC" className={`${styles.num} ${styles.ptc}`}>
-                      {rupees(p.ptc)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className={styles.productGrid}>
+            {f.shown.map((p) => (
+              <ProductCard key={p.id} p={p} />
+            ))}
+          </ul>
         )}
         <ShowMore f={f} />
 
@@ -391,13 +470,10 @@ function StockList({ products, lastStock, state }: { products: Product[]; lastSt
             Quantities change through the day; please confirm at the counter.
           </p>
         </header>
+      </div>
 
-        {state !== "ready" ? (
-          <Status state={state} />
-        ) : (
-          <Toolbar id="stock" f={f} />
-        )}
-
+      <div className={styles.stockWide}>
+        {state !== "ready" ? <Status state={state} /> : <Toolbar id="stock" f={f} />}
         {state !== "ready" ? null : f.rows.length === 0 ? (
           <Empty query={f.query} />
         ) : (
@@ -476,7 +552,14 @@ function Pharmacists({ list, state }: { list: Pharmacist[]; state: Load }) {
               return (
                 <li key={p.id} className={styles.person}>
                   {src ? (
-                    <img className={styles.photo} src={src} alt={`Photo of ${p.name}`} width={120} height={140} loading="lazy" />
+                    <img
+                      className={styles.photo}
+                      src={src}
+                      alt={`Photo of ${p.name}`}
+                      width={120}
+                      height={140}
+                      loading="lazy"
+                    />
                   ) : (
                     <span className={styles.photo} aria-hidden="true">
                       {initials(p.name)}
@@ -532,6 +615,9 @@ function StoreDetails({ profile }: { profile: PharmacyProfile | null }) {
               </div>
             ))}
         </dl>
+        <div className={styles.contactWrap}>
+          <ContactCard />
+        </div>
       </div>
     </section>
   );
@@ -548,13 +634,13 @@ function Notice() {
             About this page
           </h2>
           <p>
-            This information is published under the direction of the Food Safety and Drug Administration, Uttar
-            Pradesh (UPFSDA), for pharmacies serving hospital patients. It is a public-interest self-disclosure by
-            the pharmacy, not a price-control order, and is updated regularly.
+            This information is published under the direction of the Food Safety and Drug Administration, Uttar Pradesh
+            (UPFSDA), for pharmacies serving hospital patients. It is a public-interest self-disclosure by the pharmacy,
+            not a price-control order, and is updated regularly.
           </p>
           <p lang="hi">
-            यह जानकारी खाद्य सुरक्षा एवं औषधि प्रशासन, उत्तर प्रदेश के निर्देशानुसार जनहित में फार्मेसी द्वारा
-            स्वैच्छिक रूप से (Self-disclosure) प्रदर्शित की गई है। यह मूल्य नियंत्रण आदेश नहीं है।
+            यह जानकारी खाद्य सुरक्षा एवं औषधि प्रशासन, उत्तर प्रदेश के निर्देशानुसार जनहित में फार्मेसी द्वारा स्वैच्छिक रूप से
+            (Self-disclosure) प्रदर्शित की गई है। यह मूल्य नियंत्रण आदेश नहीं है।
           </p>
         </div>
       </div>
