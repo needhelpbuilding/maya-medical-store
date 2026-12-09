@@ -99,11 +99,10 @@ export default function Disclosure() {
           lastStock={lastStock}
         />
 
-        <Approach />
-
         <PriceList products={products} state={state} />
         <StockList products={products} lastStock={lastStock} state={state} />
         <Pharmacists list={pharmacists} state={state} />
+        <Approach />
         <StoreDetails profile={profile} />
 
         <Notice />

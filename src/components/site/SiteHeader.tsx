@@ -232,8 +232,9 @@ export default function SiteHeader({ products = [] }: { products?: Product[] }) 
             )}
           </div>
 
-          <Link href="/admin" className={styles.login} aria-label="Admin login" title="Admin login">
+          <Link href="/admin" className={styles.login}>
             <UserIcon />
+            <span>Admin Login</span>
           </Link>
 
           <button
@@ -292,7 +293,7 @@ export default function SiteHeader({ products = [] }: { products?: Product[] }) 
             )}
             <Link href="/admin" className={`${styles.menuLink} ${styles.menuLogin}`} onClick={() => setOpen(false)}>
               <UserIcon />
-              Admin login
+              Admin Login
             </Link>
           </div>
         </div>

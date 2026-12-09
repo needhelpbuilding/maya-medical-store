@@ -169,6 +169,7 @@
   display: flex;
   align-items: center;
   flex: 1 1 360px;
+  min-width: 0;
   max-width: 560px;
   height: var(--maya-button-height);
   padding: 0 6px 0 0;
