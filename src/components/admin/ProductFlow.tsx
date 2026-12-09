@@ -172,7 +172,7 @@ export default function ProductFlow({
 
         <div className={`${flow.summary} ${styles.productSummary}`} {...rv(2)}>
           {currentImage ? (
-            <img className={styles.productPhoto} src={currentImage} alt="" width={124} height={124} />
+            <img className={styles.productPhoto} src={currentImage} alt="" width={160} height={120} />
           ) : (
             <span className={styles.productPhoto} aria-hidden="true">
               No photo
@@ -476,7 +476,7 @@ function StepImage({
       <div className={styles.photoRow} {...rv(2)}>
         <div className={styles.photoPreview} aria-busy={busy || undefined}>
           {current ? (
-            <img src={current} alt="Selected product photo" width={180} height={180} />
+            <img src={current} alt="Selected product photo" width={240} height={180} />
           ) : (
             <span aria-hidden="true">No photo yet</span>
           )}
@@ -507,7 +507,7 @@ function StepImage({
               Remove photo
             </button>
           )}
-          <p className={styles.photoTip}>Place the pack on a plain surface in good light, with the name facing the camera.</p>
+          <p className={styles.photoTip}>Place the pack on a plain surface in good light, with the name in the middle. The edges may be trimmed to fit the card.</p>
         </div>
       </div>
       <FieldError id="image-error" show={Boolean(error)}>

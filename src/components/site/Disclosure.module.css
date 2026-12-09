@@ -249,24 +249,38 @@
   outline-offset: 2px;
 }
 
+/* Filter dialog: the site's card look (white, line border, 12px corners),
+   radio rows like the booking flow's choices, a bottom sheet on phones. */
 .filterDialog {
-  width: min(440px, calc(100vw - 32px));
+  width: min(460px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
-  padding: 24px;
+  padding: 28px;
   border: 1px solid var(--maya-color-line-300);
   border-radius: var(--maya-radius-md);
   background: var(--maya-color-white);
   color: var(--maya-color-navy-900);
-  box-shadow: 0 24px 60px rgba(18, 49, 78, 0.2);
+  box-shadow: var(--maya-dropdown-shadow);
+}
+
+.filterDialog[open] {
+  animation: filterIn var(--maya-duration-spring-snappy) var(--maya-ease-spring-snappy);
 }
 
 .filterDialog::backdrop {
   background: rgba(18, 49, 78, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+@keyframes filterIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--maya-dropdown-shift));
+  }
 }
 
 .filterHead {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
 }
@@ -274,100 +288,209 @@
 .filterTitle {
   margin: 0;
   color: var(--maya-color-heading);
-  font-size: 22px;
+  font-family: var(--maya-font-sans);
+  font-size: var(--maya-text-heading-sm);
   font-weight: var(--maya-weight-medium);
+  line-height: 1.3;
+}
+
+.filterSub {
+  margin-top: 4px;
+  color: var(--maya-color-text);
+  font-family: var(--maya-font-body);
+  font-size: var(--maya-text-body-sm);
 }
 
 .filterClose {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--maya-color-line-300);
-  border-radius: var(--maya-radius-sm);
-  background: var(--maya-color-white);
+  width: 44px;
+  height: 44px;
+  margin: -10px -12px 0 0;
+  border: 0;
+  background: none;
   color: var(--maya-color-navy-800);
   cursor: pointer;
 }
 
+.filterClose:hover {
+  color: var(--maya-color-blue-700);
+}
+
 .filterGroup {
-  margin: 20px 0 0;
+  display: grid;
+  gap: 8px;
+  margin: 22px 0 0;
   padding: 0;
   border: 0;
 }
 
-.filterGroup legend {
-  margin-bottom: 8px;
-  padding: 0;
-  color: var(--maya-color-text);
-  font-size: var(--maya-text-caption);
-  font-weight: var(--maya-weight-medium);
-}
-
 .filterOption {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 0 14px;
-  border: 1px solid var(--maya-color-line-200);
+  gap: 14px;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 1px solid var(--maya-color-line-300);
   border-radius: var(--maya-radius-sm);
+  background: var(--maya-color-white);
   color: var(--maya-color-navy-900);
+  font-family: var(--maya-font-sans);
   font-size: var(--maya-text-body-md);
   font-weight: var(--maya-weight-medium);
   cursor: pointer;
+  transition:
+    border-color var(--maya-duration-fast) ease,
+    background-color var(--maya-duration-fast) ease;
 }
 
-.filterOption + .filterOption {
-  margin-top: 8px;
+.filterOption:hover {
+  border-color: var(--maya-color-navy-800);
 }
 
 .filterOption:has(input:checked) {
   border-color: var(--maya-color-navy-800);
-  background: var(--maya-color-surface-50);
+  background: var(--maya-color-surface-200);
 }
 
-.filterOption input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--maya-color-navy-800);
+.filterOption:has(input:focus-visible) {
+  outline: 3px solid var(--maya-color-blue-600);
+  outline-offset: 2px;
+}
+
+/* The real radio stays in the page for keyboards and screen readers. */
+.filterRadio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.filterDot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--maya-color-blue-300);
+  border-radius: 50%;
+  background: var(--maya-color-white);
+  transition: border-color var(--maya-duration-fast) ease;
+}
+
+.filterDot::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--maya-color-navy-800);
+  transform: scale(0);
+  transition: transform var(--maya-duration-spring-snappy) var(--maya-ease-spring-snappy);
+}
+
+.filterOption:has(input:checked) .filterDot {
+  border-color: var(--maya-color-navy-800);
+}
+
+.filterOption:has(input:checked) .filterDot::after {
+  transform: scale(1);
+}
+
+.filterLabel {
+  flex: 1;
+}
+
+.filterCount {
+  color: var(--maya-color-slate-600);
+  font-size: var(--maya-text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.filterOption:has(input:checked) .filterCount {
+  color: var(--maya-color-navy-800);
 }
 
 .filterFoot {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 16px;
   margin-top: 24px;
 }
 
-.filterClear,
-.filterApply {
+.filterClear {
   height: 52px;
-  padding: 0 20px;
-  border-radius: var(--maya-radius-sm);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--maya-color-blue-700);
   font-family: var(--maya-font-sans);
   font-size: var(--maya-text-button);
   font-weight: var(--maya-weight-medium);
   cursor: pointer;
 }
 
-.filterClear {
-  border: 1px solid var(--maya-color-line-300);
-  background: var(--maya-color-white);
-  color: var(--maya-color-navy-800);
+.filterClear:hover:not(:disabled) {
+  text-decoration: underline;
 }
 
 .filterClear:disabled {
+  color: var(--maya-color-slate-600);
   opacity: 0.5;
   cursor: default;
 }
 
 .filterApply {
   flex: 1;
+  height: 52px;
+  padding: 0 20px;
   border: 0;
+  border-radius: var(--maya-radius-sm);
   background: var(--maya-color-navy-800);
   color: var(--maya-color-white);
+  font-family: var(--maya-font-sans);
+  font-size: var(--maya-text-button);
+  font-weight: var(--maya-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--maya-duration-fast) ease;
+}
+
+.filterApply:hover {
+  background: var(--maya-color-navy-900);
+}
+
+/* Phones: a sheet that rises from the bottom edge, thumb-reachable. */
+@media (max-width: 640px) {
+  .filterDialog {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    padding: 24px var(--maya-gutter-mobile) calc(20px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: var(--maya-radius-md) var(--maya-radius-md) 0 0;
+  }
+
+  .filterDialog[open] {
+    animation: sheetIn var(--maya-duration-spring) var(--maya-ease-spring);
+  }
+}
+
+@keyframes sheetIn {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterDialog[open] {
+    animation: none;
+  }
+
+  .filterDot::after {
+    transition: none;
+  }
 }
 
 .count {
@@ -411,10 +534,18 @@
   background: var(--maya-color-surface-50);
 }
 
+/* A photo fills the whole top of the card, cropped to 4:3 from the centre. */
+.productMedia:has(img) {
+  padding: 0;
+  overflow: hidden;
+}
+
 .productMedia img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
 }
 
 .productPlaceholder {
@@ -501,9 +632,25 @@
 }
 
 /* ---------- Tables ---------- */
-/* The stock table spans the page width, with the page gutters. */
+/* Stock: search and table sit centred on the page, on the same edges as
+   the section heading. */
 .stockWide {
+  box-sizing: content-box;
+  max-width: var(--maya-content-max);
+  margin: 0 auto;
   padding: 0 32px;
+}
+
+.toolbarCenter {
+  justify-content: center;
+}
+
+.toolbarCenter .search {
+  flex: 0 1 560px;
+}
+
+.toolbarCenter .count {
+  margin-left: 0;
 }
 
 @media (max-width: 640px) {

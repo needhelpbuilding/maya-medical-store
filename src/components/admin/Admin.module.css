@@ -304,7 +304,7 @@
   border: 1px solid var(--maya-color-line-200);
   border-radius: var(--maya-radius-xs);
   background: var(--maya-color-surface-100);
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .old {
@@ -528,7 +528,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 180px;
+  width: 240px;
   height: 180px;
   overflow: hidden;
   border: 1px solid var(--maya-color-line-200);
@@ -541,7 +541,7 @@
 .photoPreview img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .photoBusy {
@@ -709,13 +709,13 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 124px;
-  height: 124px;
+  width: 160px;
+  height: 120px;
   border-radius: var(--maya-radius-lg);
   background: var(--maya-color-white);
   color: var(--maya-color-slate-600);
   font-size: var(--maya-text-label);
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .productSummary {
@@ -928,7 +928,8 @@
 
   .photoPreview {
     width: 100%;
-    height: 220px;
+    height: auto;
+    aspect-ratio: 4 / 3;
   }
 
   .photoButtons > * {

@@ -186,13 +186,17 @@ function useFiltered(products: Product[], listen = false) {
     window.addEventListener(SEARCH_EVENT, onSearch);
     return () => window.removeEventListener(SEARCH_EVENT, onSearch);
   }, [listen]);
-  const rows = useMemo(
-    () =>
-      products.filter(
-        (p) => (cat === "all" || p.category === cat) && matches(query, p.brand_name, p.generic_name, p.manufacturer),
-      ),
-    [products, query, cat],
+  // Items matching the search, before the type filter: the dialog counts these.
+  const searched = useMemo(
+    () => products.filter((p) => matches(query, p.brand_name, p.generic_name, p.manufacturer)),
+    [products, query],
   );
+  const rows = useMemo(() => (cat === "all" ? searched : searched.filter((p) => p.category === cat)), [searched, cat]);
+  const counts = useMemo(() => {
+    const c: Record<string, number> = { all: searched.length };
+    for (const p of searched) c[p.category] = (c[p.category] ?? 0) + 1;
+    return c;
+  }, [searched]);
   return {
     query,
     setQuery: (q: string) => {
@@ -205,6 +209,7 @@ function useFiltered(products: Product[], listen = false) {
       setLimit(PAGE);
     },
     rows,
+    counts,
     shown: rows.slice(0, limit),
     more: () => setLimit((l) => l + PAGE),
   };
@@ -262,21 +267,32 @@ function FilterButton({ id, f }: { id: string; f: ReturnType<typeof useFiltered>
         }}
       >
         <div className={styles.filterHead}>
-          <h3 id={`${id}-filter-title`} className={styles.filterTitle}>
-            Filter items
-          </h3>
+          <div>
+            <h3 id={`${id}-filter-title`} className={styles.filterTitle}>
+              Filter items
+            </h3>
+            <p className={styles.filterSub}>Show one type of product{f.query ? " in your search" : ""}.</p>
+          </div>
           <button type="button" className={`${styles.filterClose} square-keep`} aria-label="Close" onClick={close}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
           </button>
         </div>
         <fieldset className={styles.filterGroup}>
-          <legend>Type</legend>
+          <legend className={shared.visuallyHidden}>Type of product</legend>
           {[{ value: "all" as const, label: "All items" }, ...CATEGORIES].map((c) => (
             <label key={c.value} className={styles.filterOption}>
-              <input type="radio" name={`${id}-type`} checked={f.cat === c.value} onChange={() => f.setCat(c.value)} />
-              <span>{c.label}</span>
+              <input
+                className={styles.filterRadio}
+                type="radio"
+                name={`${id}-type`}
+                checked={f.cat === c.value}
+                onChange={() => f.setCat(c.value)}
+              />
+              <span className={styles.filterDot} aria-hidden="true" />
+              <span className={styles.filterLabel}>{c.label}</span>
+              <span className={styles.filterCount}>{(f.counts[c.value] ?? 0).toLocaleString("en-IN")}</span>
             </label>
           ))}
         </fieldset>
@@ -298,9 +314,9 @@ function FilterButton({ id, f }: { id: string; f: ReturnType<typeof useFiltered>
   );
 }
 
-function Toolbar({ id, f }: { id: string; f: ReturnType<typeof useFiltered> }) {
+function Toolbar({ id, f, center }: { id: string; f: ReturnType<typeof useFiltered>; center?: boolean }) {
   return (
-    <div className={styles.toolbar} data-no-print>
+    <div className={`${styles.toolbar} ${center ? styles.toolbarCenter : ""}`} data-no-print>
       <label className={styles.search}>
         <span className={shared.visuallyHidden}>Search by brand, generic name or manufacturer</span>
         <span className={styles.searchIcon} aria-hidden="true">
@@ -472,7 +488,7 @@ function StockList({ products, lastStock, state }: { products: Product[]; lastSt
       </div>
 
       <div className={styles.stockWide}>
-        {state !== "ready" ? <Status state={state} /> : <Toolbar id="stock" f={f} />}
+        {state !== "ready" ? <Status state={state} /> : <Toolbar id="stock" f={f} center />}
         {state !== "ready" ? null : f.rows.length === 0 ? (
           <Empty query={f.query} />
         ) : (
