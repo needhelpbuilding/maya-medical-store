@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 import { matches } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { ASSETS, HOSPITAL, tel } from "@/lib/site";
+import { useScrollLock } from "@/lib/useScrollLock";
 import shared from "./shared.module.css";
 import styles from "./SiteHeader.module.css";
 
@@ -174,9 +175,12 @@ function SearchForm({
 /** The lander's header (utility bar + nav), carrying the medical store's links. */
 export default function SiteHeader({ products = [] }: { products?: Product[] }) {
   const [open, setOpen] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useScrollLock(open);
 
   useEffect(() => {
     if (!open) return;
+    closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -210,6 +214,10 @@ export default function SiteHeader({ products = [] }: { products?: Product[] }) 
             </span>
           </Link>
 
+          <div className={`${styles.cta} ${styles.searchSlot}`}>
+            <SearchForm id="nav-search" products={products} />
+          </div>
+
           <div className={styles.links}>
             {LINKS.map((l) =>
               l.external ? (
@@ -224,10 +232,6 @@ export default function SiteHeader({ products = [] }: { products?: Product[] }) 
             )}
           </div>
 
-          <div className={`${styles.cta} ${styles.searchSlot}`}>
-            <SearchForm id="nav-search" products={products} />
-          </div>
-
           <Link href="/admin" className={styles.login} aria-label="Admin login" title="Admin login">
             <UserIcon />
           </Link>
@@ -237,30 +241,60 @@ export default function SiteHeader({ products = [] }: { products?: Product[] }) 
             className={`${styles.menuToggle} square-keep`}
             aria-expanded={open}
             aria-controls="site-mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((v) => !v)}
+            aria-label="Open menu"
+            onClick={() => setOpen(true)}
           >
-            <span className={styles.menuBars} data-open={open} />
+            <span className={styles.menuBars} />
           </button>
         </div>
 
-        <div id="site-mobile-menu" className={styles.mobileMenu} data-open={open} hidden={!open}>
-          <SearchForm id="menu-search" products={products} onDone={() => setOpen(false)} />
-          {LINKS.map((l) =>
-            l.external ? (
-              <a key={l.href} href={l.href}>
-                {l.label}
-              </a>
-            ) : (
-              <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
-                {l.label}
-              </Link>
-            ),
-          )}
-          <Link href="/admin" className={styles.menuLogin} onClick={() => setOpen(false)}>
-            <UserIcon />
-            Admin login
-          </Link>
+        <div
+          id="site-mobile-menu"
+          className={styles.mobileMenu}
+          data-open={open}
+          hidden={!open}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+        >
+          <div className={styles.menuTop}>
+            <Link href="/" className={styles.brand} onClick={() => setOpen(false)} aria-label="Maya Medical Store home">
+              <img className={styles.emblem} src={ASSETS.emblem} alt="" width={45} height={52} />
+              <span className={styles.wordmark}>
+                <span className={styles.wordmarkTitle}>Maya Medical Store</span>
+                <span className={styles.wordmarkSub}>MAYA HOSPITAL AND MULTISPECIALITY CENTRE</span>
+              </span>
+            </Link>
+            <button
+              ref={closeRef}
+              type="button"
+              className={`${styles.menuClose} square-keep`}
+              aria-label="Close menu"
+              onClick={() => setOpen(false)}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+          <div className={styles.menuBody}>
+            <SearchForm id="menu-search" products={products} onDone={() => setOpen(false)} />
+            {LINKS.map((l) =>
+              l.external ? (
+                <a key={l.href} href={l.href} className={styles.menuLink}>
+                  {l.label}
+                </a>
+              ) : (
+                <Link key={l.href} href={l.href} className={styles.menuLink} onClick={() => setOpen(false)}>
+                  {l.label}
+                </Link>
+              ),
+            )}
+            <Link href="/admin" className={`${styles.menuLink} ${styles.menuLogin}`} onClick={() => setOpen(false)}>
+              <UserIcon />
+              Admin login
+            </Link>
+          </div>
         </div>
       </nav>
     </div>
