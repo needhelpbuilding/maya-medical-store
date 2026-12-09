@@ -5,40 +5,28 @@
 .hero {
   position: relative;
   overflow: hidden;
-  padding: 72px 0 64px;
-  background: var(--maya-gradient-wash-blue);
-}
-
-.hero::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(42vw, 560px);
-  background: url("/brand/monogram-pattern-tile.png") repeat;
-  background-size: 220px;
-  opacity: 0.18;
-  border-bottom-left-radius: var(--maya-radius-swoop-lg);
-  pointer-events: none;
+  padding: 120px 0 112px;
+  /* The hospital facade as the backdrop, washed out on the left behind the copy. */
+  background:
+    linear-gradient(
+      90deg,
+      rgba(244, 248, 255, 0.98) 0%,
+      rgba(244, 248, 255, 0.94) 36%,
+      rgba(244, 248, 255, 0.55) 58%,
+      rgba(244, 248, 255, 0.05) 80%
+    ),
+    url("/brand/hospital-facade.webp") center 8% / cover no-repeat,
+    var(--maya-color-surface-50);
 }
 
 .heroInner {
+  position: relative;
   z-index: 1;
-}
-
-.eyebrow {
-  color: var(--maya-color-blue-700);
-  font-family: var(--maya-font-sans);
-  font-size: var(--maya-text-caption);
-  font-weight: var(--maya-weight-bold);
-  letter-spacing: var(--maya-tracking-eyebrow);
-  line-height: var(--maya-leading-caption);
 }
 
 .heroTitle {
   max-width: 760px;
-  margin-top: 18px;
+  margin-top: 0;
   color: var(--maya-color-heading);
   font-family: var(--maya-font-sans);
   font-size: var(--maya-text-display-lg);
@@ -60,42 +48,6 @@
   flex-wrap: wrap;
   gap: 16px;
   margin-top: 34px;
-}
-
-.heroGrid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
-  align-items: center;
-  gap: 56px;
-}
-
-.heroPhoto {
-  position: relative;
-  margin: 0;
-}
-
-.heroPhoto img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: var(--maya-radius-3xl) var(--maya-radius-3xl) 120px var(--maya-radius-3xl);
-  box-shadow: 0 30px 60px rgba(18, 49, 78, 0.16);
-}
-
-.heroPhoto figcaption {
-  position: absolute;
-  left: 20px;
-  bottom: 20px;
-  padding: 8px 14px;
-  border-radius: var(--maya-radius-pill, 999px);
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--maya-color-navy-900);
-  font-size: var(--maya-text-caption);
-  font-weight: var(--maya-weight-medium);
 }
 
 /* ---------- Metrics ---------- */
@@ -181,7 +133,7 @@
 }
 
 .sectionTitle {
-  margin-top: 12px;
+  margin-top: 0;
   color: var(--maya-color-heading);
   font-family: var(--maya-font-sans);
   font-size: var(--maya-text-display-md);
@@ -553,12 +505,12 @@
     font-size: 32px;
     line-height: 1.25;
   }
-  .heroGrid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 36px;
-  }
-  .heroPhoto {
-    max-width: 460px;
+  .hero {
+    padding: 88px 0 80px;
+    background:
+      linear-gradient(rgba(244, 248, 255, 0.9), rgba(244, 248, 255, 0.84)),
+      url("/brand/hospital-facade.webp") center 30% / cover no-repeat,
+      var(--maya-color-surface-50);
   }
   .metricValue {
     font-size: 44px;
@@ -571,9 +523,6 @@
 @media (max-width: 640px) {
   .hero {
     padding: 44px 0 40px;
-  }
-  .hero::after {
-    display: none;
   }
   .heroTitle {
     font-size: 32px;

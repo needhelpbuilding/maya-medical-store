@@ -166,15 +166,16 @@ export default function PharmacistFlow({
             </span>
           )}
           <div>
-            <div className={flow.summaryHead}>
-              <p className={flow.cardEyebrow}>{d.is_active ? "Shown on the public page" : "Hidden from the public page"}</p>
+            <div className={`${flow.summaryHead} ${styles.headEnd}`}>
               <button type="button" className={`${flow.textLink} ${flow.editLink} square-keep`} onClick={() => go(1)}>
                 Edit details
               </button>
             </div>
             <p className={flow.summaryName}>{clean(d.name)}</p>
             <p className={flow.summaryDept}>Registration no. {clean(d.registration_number).toUpperCase()}</p>
-            <p className={flow.summaryPlace}>{[clean(d.qualification), clean(d.shift)].filter(Boolean).join(" · ") || "—"}</p>
+            <p className={flow.summaryPlace}>{[clean(d.qualification), clean(d.shift), d.is_active ? "Shown on the public page" : "Hidden from the public page"]
+                .filter(Boolean)
+                .join(" · ")}</p>
           </div>
         </div>
         <FieldError id="save-error" show={Boolean(saveError)}>

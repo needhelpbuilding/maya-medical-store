@@ -120,8 +120,7 @@ export default function ProductFlow({
         <Lead>This is how the item will appear on the public price list.</Lead>
 
         <div className={flow.summary} {...rv(2)}>
-          <div className={flow.summaryHead}>
-            <p className={flow.cardEyebrow}>{categoryLabel(d.category)}</p>
+          <div className={`${flow.summaryHead} ${styles.headEnd}`}>
             <button type="button" className={`${flow.textLink} ${flow.editLink} square-keep`} onClick={() => go(1)}>
               Edit product
             </button>
@@ -129,14 +128,13 @@ export default function ProductFlow({
           <p className={flow.summaryName}>{clean(d.brand_name)}</p>
           <p className={flow.summaryDept}>{clean(d.generic_name)}</p>
           <p className={flow.summaryPlace}>
-            {clean(d.manufacturer)}
+            {categoryLabel(d.category)} · {clean(d.manufacturer)}
             {d.pack_size && ` · ${clean(d.pack_size)}`}
           </p>
         </div>
 
         <div className={flow.split}>
           <div className={flow.patientCard} {...rv(3)}>
-            <p className={flow.cardEyebrow}>Prices</p>
             <dl className={styles.reviewPrices}>
               <div>
                 <dt>PTR · to retail (hospital)</dt>
@@ -152,9 +150,8 @@ export default function ProductFlow({
             </button>
           </div>
           <div className={flow.patientCard} {...rv(4)}>
-            <p className={flow.cardEyebrow}>Stock</p>
             <p className={styles.reviewBig}>{Number(d.stock_qty || 0).toLocaleString("en-IN")}</p>
-            <p className={flow.noteSm}>{d.is_listed ? "Shown on the public list" : "Hidden from the public list"}</p>
+            <p className={flow.noteSm}>In stock · {d.is_listed ? "shown on the public list" : "hidden from the public list"}</p>
             <button type="button" className={`${flow.textLink} ${styles.cardLink} square-keep`} onClick={() => go(3)}>
               Edit stock
             </button>

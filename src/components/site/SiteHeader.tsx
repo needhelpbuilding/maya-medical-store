@@ -49,6 +49,7 @@ export default function SiteHeader() {
             <img className={styles.emblem} src={ASSETS.emblem} alt="" width={45} height={52} />
             <span className={styles.wordmark}>
               <span className={styles.wordmarkTitle}>Maya Medical Store</span>
+              <span className={styles.wordmarkSub}>MAYA HOSPITAL AND MULTISPECIALITY CENTRE</span>
             </span>
           </Link>
 

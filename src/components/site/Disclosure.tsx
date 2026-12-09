@@ -59,9 +59,9 @@ export default function Disclosure() {
       <SiteHeader />
       <main>
         <section className={styles.hero} aria-labelledby="hero-title">
-          <div className={`${shared.container} ${styles.heroGrid}`}>
+          {/* The hospital itself, as the backdrop. */}
+          <div className={`${shared.container} ${styles.heroInner}`}>
             <div>
-              <p className={styles.eyebrow}>UPFSDA SELF-DISCLOSURE · मूल्य एवं स्टॉक विवरण</p>
               <h1 id="hero-title" className={styles.heroTitle}>
                 Medicine prices,
                 <br />
@@ -80,16 +80,6 @@ export default function Disclosure() {
                 </a>
               </div>
             </div>
-            <figure className={styles.heroPhoto}>
-              <img
-                src="/brand/hospital-facade.webp"
-                alt="Front of Maya Hospital and Multi-Speciality Centre, Lakhimpur Kheri"
-                width={960}
-                height={960}
-                fetchPriority="high"
-              />
-              <figcaption>Maya Hospital, Lakhimpur Kheri</figcaption>
-            </figure>
           </div>
         </section>
 
@@ -289,7 +279,6 @@ function PriceList({ products, state }: { products: Product[]; state: Load }) {
     <section id="prices" className={styles.section} aria-labelledby="prices-title">
       <div className={shared.container}>
         <header className={styles.sectionHead}>
-          <p className={styles.eyebrow}>PRICE LIST · मूल्य सूची</p>
           <h2 id="prices-title" className={styles.sectionTitle}>
             What we pay, and what you pay.
           </h2>
@@ -378,7 +367,6 @@ function StockList({ products, lastStock, state }: { products: Product[]; lastSt
     <section id="stock" className={`${styles.section} ${styles.sectionWash}`} aria-labelledby="stock-title">
       <div className={shared.container}>
         <header className={styles.sectionHead}>
-          <p className={styles.eyebrow}>WEEKLY STOCK · स्टॉक विवरण (साप्ताहिक)</p>
           <h2 id="stock-title" className={styles.sectionTitle}>
             What is on the shelf this week.
           </h2>
@@ -460,7 +448,6 @@ function Pharmacists({ list, state }: { list: Pharmacist[]; state: Load }) {
     <section id="pharmacists" className={styles.section} aria-labelledby="pharmacists-title">
       <div className={shared.container}>
         <header className={styles.sectionHead}>
-          <p className={styles.eyebrow}>PHARMACISTS · नियुक्त फार्मासिस्ट</p>
           <h2 id="pharmacists-title" className={styles.sectionTitle}>
             Registered pharmacists on our counter.
           </h2>
@@ -519,7 +506,6 @@ function StoreDetails({ profile }: { profile: PharmacyProfile | null }) {
     <section id="store" className={`${styles.section} ${styles.sectionWash}`} aria-labelledby="store-title">
       <div className={shared.container}>
         <header className={styles.sectionHead}>
-          <p className={styles.eyebrow}>STORE DETAILS · फार्मेसी विवरण</p>
           <h2 id="store-title" className={styles.sectionTitle}>
             {name}
           </h2>

@@ -616,3 +616,8 @@
     align-items: flex-start;
   }
 }
+
+/* Review card header with only the edit link: keep it on the right. */
+.headEnd {
+  justify-content: flex-end;
+}
