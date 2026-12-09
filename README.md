@@ -84,7 +84,7 @@ Authenticator; every later sign-in asks for the 6-digit code.
 2. Environment variables (from Supabase → Settings → API):
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the anon / publishable key, **never** the service role key)
-   - `NEXT_PUBLIC_SITE_URL` (e.g. `https://medicalstore.mayahospital.care`, printed on the counter QR)
+   - `NEXT_PUBLIC_SITE_URL` (e.g. `https://medical.mayahospital.care`, printed on the counter QR)
 3. Deploy, add the domain, then print `/qr` for the counter.
 
 ## Local development

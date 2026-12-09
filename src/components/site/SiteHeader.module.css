@@ -223,6 +223,16 @@
   margin-left: 55px;
 }
 
+/* White text on the navy button, whatever link colour rules sit around it. */
+.cta,
+.cta:hover,
+.cta:visited,
+.mobileMenu a.menuCta,
+.mobileMenu a.menuCta:hover,
+.mobileMenu a.menuCta:visited {
+  color: var(--maya-color-white);
+}
+
 /* ---------- Mobile menu ---------- */
 .menuToggle {
   display: none;

@@ -62,33 +62,79 @@
   margin-top: 34px;
 }
 
-.heroStats {
+.heroGrid {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 250px));
-  gap: 24px;
-  margin: 48px 0 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  align-items: center;
+  gap: 56px;
 }
 
-.heroStats div {
-  padding: 18px 22px;
-  border: 1px solid var(--maya-color-line-200);
-  border-radius: var(--maya-radius-lg);
+.heroPhoto {
+  position: relative;
+  margin: 0;
+}
+
+.heroPhoto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--maya-radius-3xl) var(--maya-radius-3xl) 120px var(--maya-radius-3xl);
+  box-shadow: 0 30px 60px rgba(18, 49, 78, 0.16);
+}
+
+.heroPhoto figcaption {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  padding: 8px 14px;
+  border-radius: var(--maya-radius-pill, 999px);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--maya-color-navy-900);
+  font-size: var(--maya-text-caption);
+  font-weight: var(--maya-weight-medium);
+}
+
+/* ---------- Metrics ---------- */
+.metrics {
+  padding: 56px 0 64px;
   background: var(--maya-color-white);
 }
 
-.heroStats dt {
-  color: var(--maya-color-text);
-  font-size: var(--maya-text-label);
-  font-weight: var(--maya-weight-medium);
-  line-height: var(--maya-leading-label);
+.metricList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.heroStats dd {
-  margin: 6px 0 0;
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.metricValue {
   color: var(--maya-color-navy-800);
-  font-size: var(--maya-text-heading-sm);
-  font-weight: var(--maya-weight-medium);
-  line-height: var(--maya-leading-heading-sm);
+  font-family: var(--maya-font-sans);
+  font-size: 56px;
+  font-weight: var(--maya-weight-bold);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricLabel {
+  margin-top: 10px;
+  color: var(--maya-color-text);
+  font-family: var(--maya-font-body);
+  font-size: var(--maya-text-body-md);
+  line-height: 1.4;
 }
 
 /* ---------- Status ---------- */
@@ -507,9 +553,15 @@
     font-size: 32px;
     line-height: 1.25;
   }
-  .heroStats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .heroPhoto {
+    max-width: 460px;
+  }
+  .metricValue {
+    font-size: 44px;
   }
   .definitions {
     grid-template-columns: minmax(0, 1fr);
@@ -529,8 +581,9 @@
   .heroLead {
     font-size: var(--maya-text-body-md);
   }
-  .heroStats {
+  .metricList {
     grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
   .section {
     padding: 56px 0;
@@ -597,6 +650,7 @@
 
 @media print {
   .hero,
+  .metrics,
   .notice {
     display: none;
   }

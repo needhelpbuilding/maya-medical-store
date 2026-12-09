@@ -49,7 +49,6 @@ export default function SiteHeader() {
             <img className={styles.emblem} src={ASSETS.emblem} alt="" width={45} height={52} />
             <span className={styles.wordmark}>
               <span className={styles.wordmarkTitle}>Maya Medical Store</span>
-              <span className={styles.wordmarkSub}>MAYA HOSPITAL AND MULTISPECIALITY CENTRE</span>
             </span>
           </Link>
 
@@ -83,7 +82,7 @@ export default function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <Link href="/#prices" className={`${shared.button} ${shared.navy}`} onClick={() => setOpen(false)}>
+          <Link href="/#prices" className={`${shared.button} ${shared.navy} ${styles.menuCta}`} onClick={() => setOpen(false)}>
             Search medicines
           </Link>
         </div>

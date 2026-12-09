@@ -3,7 +3,7 @@ import "@/styles/maya-theme.css";
 import "./globals.css";
 import { brandFontVariables } from "@/theme/fonts";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://medicalstore.mayahospital.care";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://medical.mayahospital.care";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={brandFontVariables}>
+    <html lang="en" className={brandFontVariables} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

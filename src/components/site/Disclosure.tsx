@@ -1,9 +1,10 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchPharmacists, fetchProducts, fetchProfile } from "@/lib/data";
 import { dateOnly, matches, rupees } from "@/lib/format";
+import { HOSPITAL } from "@/lib/site";
 import { isConfigured, photoUrl } from "@/lib/supabase";
 import { CATEGORIES, categoryLabel, type Category, type Pharmacist, type PharmacyProfile, type Product } from "@/lib/types";
 import Approach from "./Approach";
@@ -58,59 +59,123 @@ export default function Disclosure() {
       <SiteHeader />
       <main>
         <section className={styles.hero} aria-labelledby="hero-title">
-          <div className={`${shared.container} ${styles.heroInner}`}>
-            <p className={styles.eyebrow}>UPFSDA SELF-DISCLOSURE · मूल्य एवं स्टॉक विवरण</p>
-            <h1 id="hero-title" className={styles.heroTitle}>
-              Medicine prices,
-              <br />
-              openly shared.
-            </h1>
-            <p className={styles.heroLead}>
-              See what every medicine, medical device and nutraceutical costs at our hospital pharmacy, what
-              we pay for it, what is in stock this week, and who the registered pharmacists on duty are.
-            </p>
-            <div className={styles.heroActions}>
-              <a href="#prices" className={`${shared.button} ${shared.navy}`}>
-                View the price list
-              </a>
-              <a href="#pharmacists" className={`${shared.button} ${shared.outlineAction}`}>
-                Our pharmacists
-              </a>
+          <div className={`${shared.container} ${styles.heroGrid}`}>
+            <div>
+              <p className={styles.eyebrow}>UPFSDA SELF-DISCLOSURE · मूल्य एवं स्टॉक विवरण</p>
+              <h1 id="hero-title" className={styles.heroTitle}>
+                Medicine prices,
+                <br />
+                openly shared.
+              </h1>
+              <p className={styles.heroLead}>
+                See what every medicine, medical device and nutraceutical costs at our hospital pharmacy, what
+                we pay for it, what is in stock this week, and who the registered pharmacists on duty are.
+              </p>
+              <div className={styles.heroActions}>
+                <a href="#prices" className={`${shared.button} ${shared.navy}`}>
+                  View the price list
+                </a>
+                <a href="#pharmacists" className={`${shared.button} ${shared.outlineAction}`}>
+                  Our pharmacists
+                </a>
+              </div>
             </div>
-            <dl className={styles.heroStats}>
-              <div>
-                <dt>Items listed</dt>
-                <dd>{state === "ready" ? products.length.toLocaleString("en-IN") : "—"}</dd>
-              </div>
-              <div>
-                <dt>Stock last updated</dt>
-                <dd>{state === "ready" ? dateOnly(lastStock) : "—"}</dd>
-              </div>
-              <div>
-                <dt>Pharmacists</dt>
-                <dd>{state === "ready" ? pharmacists.length : "—"}</dd>
-              </div>
-            </dl>
+            <figure className={styles.heroPhoto}>
+              <img
+                src="/brand/hospital-facade.webp"
+                alt="Front of Maya Hospital and Multi-Speciality Centre, Lakhimpur Kheri"
+                width={960}
+                height={960}
+                fetchPriority="high"
+              />
+              <figcaption>Maya Hospital, Lakhimpur Kheri</figcaption>
+            </figure>
           </div>
         </section>
 
+        <Metrics
+          ready={state === "ready"}
+          items={products.length}
+          pharmacists={pharmacists.length}
+          lastStock={lastStock}
+        />
+
         <Approach />
 
-        {state !== "ready" && <Status state={state} />}
-
-        {state === "ready" && (
-          <>
-            <PriceList products={products} />
-            <StockList products={products} lastStock={lastStock} />
-            <Pharmacists list={pharmacists} />
-            <StoreDetails profile={profile} />
-          </>
-        )}
+        <PriceList products={products} state={state} />
+        <StockList products={products} lastStock={lastStock} state={state} />
+        <Pharmacists list={pharmacists} state={state} />
+        <StoreDetails profile={profile} />
 
         <Notice />
       </main>
-      <SiteFooter profile={profile} />
+      <SiteFooter />
     </>
+  );
+}
+
+/* ---------- Metrics (count up when scrolled into view) ---------- */
+
+function useCountUp(target: number, run: boolean, ms = 1400) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (!run) return;
+    // Reduced motion: jump straight to the number on the first frame.
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
+      setValue(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, run, ms]);
+  return value;
+}
+
+function Metric({ target, run, suffix = "", label }: { target: number | null; run: boolean; suffix?: string; label: string }) {
+  const n = useCountUp(target ?? 0, run && target !== null);
+  return (
+    <li className={styles.metric}>
+      <span className={styles.metricValue}>
+        {target === null ? "—" : `${n.toLocaleString("en-IN")}${suffix}`}
+      </span>
+      <span className={styles.metricLabel}>{label}</span>
+    </li>
+  );
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function Metrics({ ready, items, pharmacists, lastStock }: { ready: boolean; items: number; pharmacists: number; lastStock: string | null }) {
+  const ref = useRef<HTMLElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const run = ready && seen;
+  const stock = lastStock ? new Date(lastStock) : null;
+  return (
+    <section ref={ref} className={styles.metrics} aria-label="At a glance">
+      <div className={shared.container}>
+        <ul className={styles.metricList}>
+          <Metric target={ready ? items : null} run={run} label="Items listed" />
+          <Metric target={ready ? pharmacists : null} run={run} label="Registered pharmacists" />
+          <Metric
+            target={ready && stock ? stock.getDate() : null}
+            run={run}
+            suffix={stock ? ` ${MONTHS[stock.getMonth()]}` : ""}
+            label="Stock last updated"
+          />
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -122,12 +187,10 @@ function Status({ state }: { state: Load }) {
         ? "The price list is not connected yet. Please ask at the pharmacy counter."
         : "We could not load the price list right now. Please refresh, or ask at the pharmacy counter.";
   return (
-    <div className={shared.container}>
-      <p className={styles.status} role={state === "error" ? "alert" : "status"} aria-busy={state === "loading"}>
-        {state === "loading" && <span className={styles.spinner} aria-hidden="true" />}
-        {text}
-      </p>
-    </div>
+    <p className={styles.status} role={state === "error" ? "alert" : "status"} aria-busy={state === "loading"}>
+      {state === "loading" && <span className={styles.spinner} aria-hidden="true" />}
+      {text}
+    </p>
   );
 }
 
@@ -220,7 +283,7 @@ function Empty({ query }: { query: string }) {
 
 /* ---------- Price list ---------- */
 
-function PriceList({ products }: { products: Product[] }) {
+function PriceList({ products, state }: { products: Product[]; state: Load }) {
   const f = useFiltered(products);
   return (
     <section id="prices" className={styles.section} aria-labelledby="prices-title">
@@ -235,9 +298,13 @@ function PriceList({ products }: { products: Product[] }) {
           </p>
         </header>
 
-        <Toolbar id="prices" f={f} />
+        {state !== "ready" ? (
+          <Status state={state} />
+        ) : (
+          <Toolbar id="prices" f={f} />
+        )}
 
-        {f.rows.length === 0 ? (
+        {state !== "ready" ? null : f.rows.length === 0 ? (
           <Empty query={f.query} />
         ) : (
           <div className={styles.tableWrap}>
@@ -305,7 +372,7 @@ function stockStatus(qty: number) {
   return { label: "In stock", tone: "in" };
 }
 
-function StockList({ products, lastStock }: { products: Product[]; lastStock: string | null }) {
+function StockList({ products, lastStock, state }: { products: Product[]; lastStock: string | null; state: Load }) {
   const f = useFiltered(products);
   return (
     <section id="stock" className={`${styles.section} ${styles.sectionWash}`} aria-labelledby="stock-title">
@@ -316,14 +383,22 @@ function StockList({ products, lastStock }: { products: Product[]; lastStock: st
             What is on the shelf this week.
           </h2>
           <p className={styles.sectionLead}>
-            Stock last updated on <strong>{dateOnly(lastStock)}</strong>. Quantities change through the day; please
-            confirm at the counter.
+            {lastStock && (
+              <>
+                Stock last updated on <strong>{dateOnly(lastStock)}</strong>.{" "}
+              </>
+            )}
+            Quantities change through the day; please confirm at the counter.
           </p>
         </header>
 
-        <Toolbar id="stock" f={f} />
+        {state !== "ready" ? (
+          <Status state={state} />
+        ) : (
+          <Toolbar id="stock" f={f} />
+        )}
 
-        {f.rows.length === 0 ? (
+        {state !== "ready" ? null : f.rows.length === 0 ? (
           <Empty query={f.query} />
         ) : (
           <div className={styles.tableWrap}>
@@ -380,7 +455,7 @@ const initials = (name: string) =>
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
 
-function Pharmacists({ list }: { list: Pharmacist[] }) {
+function Pharmacists({ list, state }: { list: Pharmacist[]; state: Load }) {
   return (
     <section id="pharmacists" className={styles.section} aria-labelledby="pharmacists-title">
       <div className={shared.container}>
@@ -391,7 +466,9 @@ function Pharmacists({ list }: { list: Pharmacist[] }) {
           </h2>
         </header>
 
-        {list.length === 0 ? (
+        {state !== "ready" ? (
+          <Status state={state} />
+        ) : list.length === 0 ? (
           <p className={styles.empty}>Pharmacist details will be listed here shortly.</p>
         ) : (
           <ul className={styles.people}>
@@ -427,15 +504,16 @@ function Pharmacists({ list }: { list: Pharmacist[] }) {
 /* ---------- Store details ---------- */
 
 function StoreDetails({ profile }: { profile: PharmacyProfile | null }) {
-  if (!profile) return null;
+  // Until the store's own details are entered, show the hospital's.
+  const name = profile?.name || "Maya Medical Store";
   const rows: [string, string][] = [
-    ["Pharmacy", profile.name],
-    ["Address", profile.address],
-    ["Drug licence no.", profile.drug_license_no],
-    ["GSTIN", profile.gstin],
-    ["Phone", profile.phone],
-    ["Email", profile.email],
-    ["Open", profile.hours],
+    ["Pharmacy", name],
+    ["Address", profile?.address || HOSPITAL.fullAddress],
+    ["Drug licence no.", profile?.drug_license_no ?? ""],
+    ["GSTIN", profile?.gstin ?? ""],
+    ["Phone", profile?.phone || HOSPITAL.bookingPhone],
+    ["Email", profile?.email ?? ""],
+    ["Open", profile?.hours ?? ""],
   ];
   return (
     <section id="store" className={`${styles.section} ${styles.sectionWash}`} aria-labelledby="store-title">
@@ -443,7 +521,7 @@ function StoreDetails({ profile }: { profile: PharmacyProfile | null }) {
         <header className={styles.sectionHead}>
           <p className={styles.eyebrow}>STORE DETAILS · फार्मेसी विवरण</p>
           <h2 id="store-title" className={styles.sectionTitle}>
-            {profile.name}
+            {name}
           </h2>
         </header>
         <dl className={styles.details}>

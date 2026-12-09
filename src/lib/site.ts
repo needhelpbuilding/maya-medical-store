@@ -21,10 +21,9 @@ export const ASSETS = {
   monogramTile: "/brand/monogram-pattern-tile.png",
 };
 
-/** The address printed on the counter QR. */
+/** The live address, printed on the counter QR. Never the address of a dev or preview build. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://medical.mayahospital.care").replace(/\/$/, "");
+
 export function siteUrl(): string {
-  const env = process.env.NEXT_PUBLIC_SITE_URL;
-  if (env) return env.replace(/\/$/, "");
-  if (typeof window !== "undefined") return window.location.origin;
-  return "https://medicalstore.mayahospital.care";
+  return SITE_URL;
 }

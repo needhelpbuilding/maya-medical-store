@@ -1,32 +1,49 @@
 /* eslint-disable @next/next/no-img-element */
-import type { PharmacyProfile } from "@/lib/types";
 import { ASSETS, HOSPITAL, tel } from "@/lib/site";
 import shared from "./shared.module.css";
 import styles from "./SiteFooter.module.css";
 
-const COLUMNS = [
+/*
+ * The Maya Hospital lander's footer, copied as-is (markup, copy and styles from
+ * lander/src/components/lander/LanderFooter.*). Its links lead to the hospital
+ * site, where those sections live. Keep in sync with the lander.
+ */
+
+const H = HOSPITAL.website;
+const JUSTDIAL = "https://jsdl.in/DT-99V4R2A1WW9";
+const FULL_ADDRESS =
+  "556, Maya HOSPITAL & Multispeciality Center, Near Children's Academy School, Aira Road Near Children's Academy Meerpur, Meerpur, Lakhimpur Kheri-262701, Uttar Pradesh";
+const DEPARTMENTS = ["Cardiology", "Neurology", "Orthopaedics", "Paediatrics", "General medicine", "Diagnostics"];
+
+const FOOTER_COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
-    title: "Disclosure",
+    title: "Explore",
     links: [
-      { label: "Price list", href: "/#prices" },
-      { label: "Weekly stock", href: "/#stock" },
-      { label: "Pharmacists", href: "/#pharmacists" },
-      { label: "Store details", href: "/#store" },
+      { label: "About Maya Hospital", href: `${H}/#approach` },
+      { label: "Our doctors", href: `${H}/doctors` },
+      { label: "Our approach", href: `${H}/#approach` },
+      { label: "Recognition", href: `${H}/#recognition` },
+      { label: "Careers", href: `${H}/#contact` },
+      { label: "Social", href: JUSTDIAL },
     ],
   },
   {
-    title: "Maya Hospital",
+    title: "Departments",
+    links: DEPARTMENTS.map((name) => ({ label: name, href: `${H}/departments` })),
+  },
+  {
+    title: "For patients",
     links: [
-      { label: "Hospital website", href: HOSPITAL.website },
-      { label: "Our doctors", href: `${HOSPITAL.website}/doctors` },
-      { label: "Departments", href: `${HOSPITAL.website}/departments` },
-      { label: "Counter QR", href: "/qr" },
+      { label: "Book an appointment", href: `${H}/#book` },
+      { label: "Preparing for your visit", href: `${H}/#patient-guide` },
+      { label: "Patient stories", href: `${H}/#patient-stories` },
+      { label: "Maya Hospital app", href: `${H}/#app` },
+      { label: "Contact & location", href: `${H}/#contact` },
     ],
   },
 ];
 
-export default function SiteFooter({ profile }: { profile: PharmacyProfile | null }) {
-  const phone = profile?.phone || HOSPITAL.bookingPhone;
+export default function SiteFooter() {
   return (
     <div role="contentinfo" className={styles.footer} data-no-print>
       <div className={shared.container}>
@@ -35,14 +52,14 @@ export default function SiteFooter({ profile }: { profile: PharmacyProfile | nul
             <div className={styles.brand}>
               <img className={styles.emblem} src={ASSETS.emblemWhite} alt="" width={43} height={50} />
               <p className={styles.wordmark}>
-                <span className={styles.wordmarkTitle}>Maya Medical Store</span>
-                <span className={styles.wordmarkSub}>MAYA HOSPITAL AND MULTISPECIALITY CENTRE</span>
+                <span className={styles.wordmarkTitle}>Maya Hospital</span>
+                <span className={styles.wordmarkSub}>AND MULTI-SPECIALITY CENTRE</span>
               </p>
             </div>
             <p className={styles.tagline}>
-              Fair prices, openly shared.
+              Thoughtful care.{" "}
               <br />
-              <span lang="hi">सही दाम, खुली जानकारी।</span>
+              A more reassuring journey.
             </p>
 
             <address className={styles.contact}>
@@ -50,7 +67,7 @@ export default function SiteFooter({ profile }: { profile: PharmacyProfile | nul
                 <img className={styles.contactIcon} src={ASSETS.locationPin} alt="" width={24} height={24} />
                 <div>
                   <p className={styles.contactLabel}>Address:</p>
-                  <p className={styles.address}>{profile?.address || HOSPITAL.fullAddress}</p>
+                  <p className={styles.address}>{FULL_ADDRESS}</p>
                 </div>
               </div>
 
@@ -58,20 +75,31 @@ export default function SiteFooter({ profile }: { profile: PharmacyProfile | nul
                 <img className={styles.contactIcon} src={ASSETS.emergencyPhone} alt="" width={24} height={24} />
                 <div>
                   <p className={styles.contactLabel}>
-                    Medical store (<span className={styles.hindi} lang="hi">मेडिकल स्टोर</span>):
+                    24×7 Emergency (<span className={styles.hindi} lang="hi">अस्पताल हेल्पलाइन</span>):
                   </p>
-                  <a className={styles.emergencyPhone} href={tel(phone)}>
-                    {phone}
+                  <a className={styles.emergencyPhone} href={tel(HOSPITAL.emergencyPhone)}>
+                    {HOSPITAL.emergencyPhone}
                   </a>
                   <p className={styles.opd}>
-                    24×7 Emergency: <a href={tel(HOSPITAL.emergencyPhone)}>{HOSPITAL.emergencyPhone}</a>
+                    OPD / Reception: <a href={tel(HOSPITAL.bookingPhone)}>{HOSPITAL.bookingPhone}</a>
+                    {"  •  "}
+                    <a href={tel(HOSPITAL.secondaryPhone)}>{HOSPITAL.secondaryPhone}</a>
                   </p>
                 </div>
               </div>
             </address>
+
+            <div className={styles.pills}>
+              <a className={`${styles.pill} ${styles.pillSolid}`} href={JUSTDIAL} target="_blank" rel="noopener noreferrer">
+                JUSTDIAL PROFILE (5.0 ★)
+              </a>
+              <a className={`${styles.pill} ${styles.pillOutline}`} href={tel(HOSPITAL.bookingPhone)}>
+                CONTACT US
+              </a>
+            </div>
           </div>
 
-          {COLUMNS.map((col) => (
+          {FOOTER_COLUMNS.map((col) => (
             <nav key={col.title} className={styles.column} aria-label={col.title}>
               <p className={styles.columnTitle}>{col.title}</p>
               <ul className={styles.columnList}>
@@ -88,7 +116,7 @@ export default function SiteFooter({ profile }: { profile: PharmacyProfile | nul
         </div>
 
         <div className={styles.bottom}>
-          <p className={styles.legal}>MAYA MEDICAL STORE | MAYA HOSPITAL AND MULTISPECIALITY CENTRE</p>
+          <p className={styles.legal}>MAYA HOSPITAL AND MULTISPECIALITY CENTRE | ALL RIGHTS RESERVED</p>
           <p className={styles.credit}>
             Built with Love and Care by{" "}
             <a href="https://needhelpbuilding.com" target="_blank" rel="noopener noreferrer">
