@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { fetchPharmacists, fetchProducts, fetchProfile } from "@/lib/data";
 import { dateOnly, matches, rupees } from "@/lib/format";
 import { HOSPITAL } from "@/lib/site";
@@ -63,6 +63,10 @@ export default function Disclosure() {
     return checked > latest ? checked : latest;
   }, [products, profile]);
 
+  // The pharmacist section, its hero link and its count appear only once
+  // at least one active pharmacist has been added.
+  const hasPharmacists = state === "ready" && pharmacists.length > 0;
+
   return (
     <>
       <SiteHeader products={products} />
@@ -77,16 +81,19 @@ export default function Disclosure() {
                 price list and stock
               </h1>
               <p className={styles.heroLead}>
-                Prices of medicines, medical devices and nutraceuticals sold at the Maya Hospital pharmacy, the weekly
-                stock, and the registered pharmacists, published as directed by UPFSDA.
+                Prices of medicines, medical devices and nutraceuticals sold at the Maya Hospital pharmacy
+                {hasPharmacists ? ", the weekly stock, and the registered pharmacists" : " and the weekly stock"}, published
+                as directed by UPFSDA.
               </p>
               <div className={styles.heroActions}>
                 <a href="#prices" className={`${shared.button} ${shared.navy}`}>
                   View the price list
                 </a>
-                <a href="#pharmacists" className={`${shared.button} ${shared.outlineAction}`}>
-                  Our pharmacists
-                </a>
+                {hasPharmacists && (
+                  <a href="#pharmacists" className={`${shared.button} ${shared.outlineAction}`}>
+                    Our pharmacists
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -95,13 +102,13 @@ export default function Disclosure() {
         <Metrics
           ready={state === "ready"}
           items={products.length}
-          pharmacists={pharmacists.length}
+          pharmacists={hasPharmacists ? pharmacists.length : null}
           lastStock={lastStock}
         />
 
         <PriceList products={products} state={state} />
         <StockList products={products} lastStock={lastStock} state={state} />
-        <Pharmacists list={pharmacists} state={state} />
+        {hasPharmacists && <Pharmacists list={pharmacists} />}
         <Approach />
         <StoreDetails profile={profile} />
 
@@ -133,16 +140,17 @@ function Metrics({
 }: {
   ready: boolean;
   items: number;
-  pharmacists: number;
+  pharmacists: number | null;
   lastStock: string | null;
 }) {
   const stock = lastStock ? new Date(lastStock) : null;
+  const cols = pharmacists === null ? 2 : 3;
   return (
     <section className={styles.metrics} aria-label="At a glance">
       <div className={shared.container}>
-        <ul className={styles.metricList}>
+        <ul className={styles.metricList} style={{ "--cols": cols } as CSSProperties}>
           <Metric value={ready ? items.toLocaleString("en-IN") : "—"} label="Items listed" />
-          <Metric value={ready ? String(pharmacists) : "—"} label="Registered pharmacists" />
+          {pharmacists !== null && <Metric value={String(pharmacists)} label="Registered pharmacists" />}
           <Metric
             value={ready && stock ? `${stock.getDate()} ${MONTHS[stock.getMonth()]}` : "—"}
             label="Stock last updated"
@@ -546,7 +554,7 @@ const initials = (name: string) =>
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
 
-function Pharmacists({ list, state }: { list: Pharmacist[]; state: Load }) {
+function Pharmacists({ list }: { list: Pharmacist[] }) {
   return (
     <section id="pharmacists" className={styles.section} aria-labelledby="pharmacists-title">
       <div className={shared.container}>
@@ -554,45 +562,43 @@ function Pharmacists({ list, state }: { list: Pharmacist[]; state: Load }) {
           <h2 id="pharmacists-title" className={styles.sectionTitle}>
             Pharmacists
           </h2>
+          <p className={styles.sectionLead}>Registered pharmacists on duty at the counter.</p>
         </header>
 
-        {state !== "ready" ? (
-          <Status state={state} />
-        ) : list.length === 0 ? (
-          <p className={styles.empty}>Pharmacist details will be listed here shortly.</p>
-        ) : (
-          <ul className={styles.people}>
-            {list.map((p) => {
-              const src = photoUrl(p.photo_path);
-              return (
-                <li key={p.id} className={styles.person}>
+        <ul className={styles.people}>
+          {list.map((p) => {
+            const src = photoUrl(p.photo_path);
+            return (
+              <li key={p.id} className={styles.person}>
+                <div className={styles.personMedia}>
                   {src ? (
-                    <img
-                      className={styles.photo}
-                      src={src}
-                      alt={`Photo of ${p.name}`}
-                      width={120}
-                      height={140}
-                      loading="lazy"
-                    />
+                    <img src={src} alt={`Photo of ${p.name}`} width={320} height={320} loading="lazy" decoding="async" />
                   ) : (
-                    <span className={styles.photo} aria-hidden="true">
+                    <span className={styles.initials} aria-hidden="true">
                       {initials(p.name)}
                     </span>
                   )}
-                  <div>
-                    <p className={styles.personName}>{p.name}</p>
-                    {p.qualification && <p className={styles.personMeta}>{p.qualification}</p>}
-                    <p className={styles.reg}>
-                      Registration no. <strong>{p.registration_number}</strong>
-                    </p>
-                    {p.shift && <p className={styles.personMeta}>{p.shift}</p>}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+                </div>
+                <div className={styles.personBody}>
+                  <h3 className={styles.personName}>{p.name}</h3>
+                  {p.qualification && <p className={styles.personMeta}>{p.qualification}</p>}
+                  <dl className={styles.personFacts}>
+                    <div>
+                      <dt>Registration no.</dt>
+                      <dd>{p.registration_number}</dd>
+                    </div>
+                    {p.shift && (
+                      <div>
+                        <dt>Shift</dt>
+                        <dd>{p.shift}</dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

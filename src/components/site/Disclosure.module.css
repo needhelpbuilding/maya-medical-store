@@ -58,7 +58,7 @@
 
 .metricList {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
   gap: 32px;
   margin: 0;
   padding: 0;
@@ -790,58 +790,116 @@
 }
 
 /* ---------- Pharmacists ---------- */
+/* Same card as the price list: white, line border, photo on top, then
+   label / value rows. */
 .people {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 248px), 1fr));
   gap: 24px;
-  margin: 40px 0 0;
+  margin: 32px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .person {
   display: flex;
-  gap: 20px;
-  padding: 20px;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--maya-color-line-300);
   border-radius: var(--maya-radius-md);
-  background: var(--maya-gradient-card-cardiology);
+  background: var(--maya-color-white);
+  transition: border-color var(--maya-duration-fast) ease;
 }
 
-.photo {
+.person:hover {
+  border-color: var(--maya-color-navy-800);
+}
+
+.personMedia {
   display: flex;
-  flex: none;
   align-items: center;
   justify-content: center;
-  width: 104px;
-  height: 124px;
-  border-radius: var(--maya-radius-md);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--maya-color-surface-50);
+}
+
+/* Portraits: keep the face in frame. */
+.personMedia img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border: 1px solid var(--maya-color-line-300);
+  border-radius: 50%;
   background: var(--maya-color-white);
   color: var(--maya-color-navy-800);
-  font-size: 30px;
+  font-size: 32px;
   font-weight: var(--maya-weight-medium);
-  object-fit: cover;
+  letter-spacing: 0.02em;
+}
+
+.personBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 18px 20px 6px;
+  border-top: 1px solid var(--maya-color-line-200);
 }
 
 .personName {
-  margin-top: 4px;
+  margin: 0;
   color: var(--maya-color-heading);
-  font-size: var(--maya-text-heading-sm);
+  font-size: 20px;
   font-weight: var(--maya-weight-medium);
-  line-height: var(--maya-leading-heading-sm);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .personMeta {
-  margin-top: 6px;
-  color: var(--maya-color-slate-700);
+  margin: 6px 0 0;
+  color: var(--maya-color-navy-900);
   font-family: var(--maya-font-body);
   font-size: var(--maya-text-body-sm);
 }
 
-.reg {
-  margin-top: 10px;
+.personFacts {
+  margin: auto 0 0;
+  padding-top: 16px;
+}
+
+.personFacts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--maya-color-line-200);
+}
+
+.personFacts dt {
+  flex: none;
   color: var(--maya-color-navy-800);
   font-size: var(--maya-text-body-sm);
+  font-weight: var(--maya-weight-bold);
+}
+
+.personFacts dd {
+  margin: 0;
+  color: var(--maya-color-navy-900);
+  font-size: var(--maya-text-body-sm);
+  font-weight: var(--maya-weight-medium);
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Store details ---------- */
@@ -998,9 +1056,6 @@
     font-size: var(--maya-text-label);
     font-weight: var(--maya-weight-medium);
     text-align: left;
-  }
-  .person {
-    flex-direction: column;
   }
   .noticeCard {
     padding: 24px 22px;
