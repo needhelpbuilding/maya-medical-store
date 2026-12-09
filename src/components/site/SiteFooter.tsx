@@ -39,6 +39,7 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; href: string }[] 
       { label: "Patient stories", href: `${H}/#patient-stories` },
       { label: "Maya Hospital app", href: `${H}/#app` },
       { label: "Contact & location", href: `${H}/#contact` },
+      { label: "Medical store QR code", href: "/qr" },
     ],
   },
 ];
