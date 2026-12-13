@@ -35,7 +35,7 @@ function AuthCard({ title, subtitle, children }: { title: string; subtitle?: Rea
         </div>
       </main>
       <p className={styles.footer}>
-        <Link href="/">← Back to the public price list</Link>
+        <Link href="/">Back to the public price list</Link>
       </p>
     </div>
   );

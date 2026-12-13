@@ -121,24 +121,26 @@
 
 .exit {
   position: absolute;
-  top: 45px;
-  right: clamp(var(--pad), 8vw, 115px);
+  top: 35px;
+  /* The 24px cross sits on the page margin inside its 44px touch area. */
+  right: calc(clamp(var(--pad), 8vw, 115px) - 10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   margin: 0;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
-  color: var(--maya-color-slate-600);
-  font-family: var(--f-sans);
-  font-size: 15px;
-  font-weight: var(--maya-weight-medium);
-  line-height: 1.45;
-  white-space: pre;
+  color: var(--maya-color-navy-900);
   cursor: pointer;
-  transition: color var(--maya-duration-fast) ease;
+  transition: background-color var(--maya-duration-fast) ease;
 }
 
 .exit:hover {
-  color: var(--maya-color-navy-900);
+  background: var(--maya-color-surface-200);
 }
 
 /* Progress: one segment per step, aligned with the header's content edges.
@@ -311,14 +313,6 @@
   white-space: nowrap;
 }
 
-.arrow {
-  display: inline-block;
-  font-size: 0.62em;
-  line-height: 1;
-  vertical-align: 0.15em;
-  transition: transform var(--maya-duration-spring-snappy) var(--maya-ease-spring-snappy);
-}
-
 .srInput {
   position: absolute;
   width: 1px;
@@ -369,10 +363,6 @@
 
 .textLink:hover {
   color: var(--maya-color-blue-700);
-}
-
-.textLink:hover .arrow {
-  transform: translateX(3px);
 }
 
 .error {
@@ -476,10 +466,6 @@
   white-space: pre;
 }
 
-.langCard:hover .arrow {
-  transform: translateX(3px);
-}
-
 /* ---------- 01 · Department ---------- */
 .question {
   margin-top: 66px;
@@ -521,25 +507,6 @@
   font-size: 18px;
   font-weight: var(--maya-weight-medium);
   line-height: 1.45;
-}
-
-.deptArrow {
-  position: absolute;
-  top: 50%;
-  right: 24px;
-  color: var(--maya-color-navy-800);
-  font-size: 15px;
-  opacity: 0;
-  transform: translate(-6px, -50%);
-  transition:
-    opacity var(--maya-duration-fast) ease,
-    transform var(--maya-duration-spring-snappy) var(--maya-ease-spring-snappy);
-}
-
-.dept:hover .deptArrow,
-.dept:focus-visible .deptArrow {
-  opacity: 1;
-  transform: translate(0, -50%);
 }
 
 .notSure {
@@ -697,27 +664,15 @@
   transition: color var(--maya-duration-fast) ease;
 }
 
-.backArrow {
-  display: inline-block;
-  font-size: 0.62em;
-  line-height: 1;
-  vertical-align: 0.15em;
-  transition: transform var(--maya-duration-spring-snappy) var(--maya-ease-spring-snappy);
-}
-
 .back:hover {
   color: var(--maya-color-navy-900);
-}
-
-.back:hover .backArrow {
-  transform: translateX(-3px);
 }
 
 .primary {
   display: inline-flex;
   flex: none;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   box-sizing: border-box;
   width: var(--w, auto);
   height: var(--maya-button-height);
@@ -731,7 +686,7 @@
   font-size: 17px;
   font-weight: var(--maya-weight-medium);
   line-height: 1.45;
-  text-align: left;
+  text-align: center;
   white-space: pre;
   cursor: pointer;
   transition: background-color var(--maya-duration-fast) ease;
@@ -739,10 +694,6 @@
 
 .primary:hover {
   background: var(--maya-color-navy-900);
-}
-
-.primary:hover .arrow {
-  transform: translateX(3px);
 }
 
 .primary:focus-visible,
@@ -1630,9 +1581,8 @@
   }
 
   .exit {
-    top: 33px;
+    top: 24px;
   }
-
 
   .main {
     padding-top: 36px;
@@ -1706,9 +1656,8 @@
   }
 
   .exit {
-    top: 26px;
+    top: 16px;
   }
-
 
   .main {
     padding: 28px 0 32px;
@@ -1784,11 +1733,6 @@
   .deptName {
     margin-top: 20px;
     font-size: 17px;
-  }
-
-  .deptArrow {
-    opacity: 0.55;
-    transform: translate(0, -50%);
   }
 
   .notSure {
@@ -1947,9 +1891,6 @@
   .stage,
   .seg,
   .choice,
-  .arrow,
-  .backArrow,
-  .deptArrow,
   .whomTick,
   .consentTick,
   .field,

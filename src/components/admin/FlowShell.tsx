@@ -102,17 +102,17 @@ export default function FlowShell({
 
             <p className={styles.crumb}>
               {crumbRoot}
-              {"  /  "}
+              {": "}
               <span key={crumb} className={styles.crumbLabel}>
                 {crumb}
               </span>
             </p>
 
             {onExit && (
-              <button type="button" className={`${styles.exit} square-keep`} onClick={onExit}>
-                {exitText}
-                {"  "}
-                <span aria-hidden="true">×</span>
+              <button type="button" className={`${styles.exit} square-keep`} onClick={onExit} aria-label={exitText}>
+                <svg viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
               </button>
             )}
           </div>
@@ -165,19 +165,11 @@ export default function FlowShell({
 /** Props that stagger an element into view when its step mounts. */
 export const rv = (i: number) => ({ "data-reveal": "", style: { "--i": i } as CSSProperties });
 
-export const Arrow = () => (
-  <span className={styles.arrow} aria-hidden="true">
-    →
-  </span>
-);
-
 export function Heading({ n, crumb, children, i = 0 }: { n: number; crumb: string; children: ReactNode; i?: number }) {
   return (
     <div className={styles.titleRow} {...rv(i)}>
       <span className={styles.index} aria-hidden="true">
         {String(n).padStart(2, "0")}
-        {"  "}
-        <Arrow />
         <span className={styles.indexCrumb}>{crumb}</span>
       </span>
       <h2 className={`${styles.title} ${styles.titleSm}`} data-step-heading="" tabIndex={-1}>
@@ -234,9 +226,6 @@ export function Nav({ onBack, backText = "Back", i, children }: { onBack?: () =>
     <div className={styles.nav}>
       {onBack ? (
         <button type="button" className={`${styles.back} square-keep`} onClick={onBack} {...rv(i)}>
-          <span className={styles.backArrow} aria-hidden="true">
-            ←
-          </span>{" "}
           {backText}
         </button>
       ) : (
