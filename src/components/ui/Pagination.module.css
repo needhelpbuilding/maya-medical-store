@@ -1,0 +1,130 @@
+/* Page controls under the price list, the stock table and the admin lists.
+   Same line colour, radius and navy as the search box and filter button. */
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-top: 28px;
+}
+
+.summary,
+.compact {
+  margin: 0;
+  color: var(--maya-color-slate-700);
+  font-family: var(--maya-font-body);
+  font-size: var(--maya-text-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.numbers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.number,
+.step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--maya-color-line-300);
+  border-radius: var(--maya-radius-sm);
+  background: var(--maya-color-white);
+  color: var(--maya-color-navy-800);
+  font-family: var(--maya-font-sans);
+  font-size: var(--maya-text-body-sm);
+  font-weight: var(--maya-weight-medium);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--maya-duration-fast) ease,
+    border-color var(--maya-duration-fast) ease,
+    color var(--maya-duration-fast) ease;
+}
+
+.step {
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.number:hover,
+.step:hover {
+  border-color: var(--maya-color-navy-800);
+  background: var(--maya-color-surface-100);
+}
+
+.number:focus-visible,
+.step:focus-visible {
+  outline: 2px solid var(--maya-color-blue-400);
+  outline-offset: 3px;
+}
+
+.number[aria-current="page"] {
+  border-color: var(--maya-color-navy-800);
+  background: var(--maya-color-navy-800);
+  color: var(--maya-color-white);
+  cursor: default;
+}
+
+.step[aria-disabled="true"] {
+  border-color: var(--maya-color-line-200);
+  background: var(--maya-color-surface-50);
+  color: var(--maya-color-slate-600);
+  opacity: 0.6;
+  cursor: default;
+}
+
+.gap {
+  min-width: 20px;
+  color: var(--maya-color-slate-600);
+  text-align: center;
+}
+
+.compact {
+  display: none;
+}
+
+/* Phones: Previous, "Page 2 of 9", Next across the full width. */
+@media (max-width: 720px) {
+  .root {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin-top: 24px;
+  }
+  .summary {
+    text-align: center;
+  }
+  .nav {
+    justify-content: space-between;
+  }
+  .numbers {
+    display: none;
+  }
+  .compact {
+    display: block;
+    color: var(--maya-color-navy-900);
+    white-space: nowrap;
+  }
+}
+
+@media print {
+  .root {
+    display: none;
+  }
+}

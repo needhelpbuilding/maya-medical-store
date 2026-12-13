@@ -15,6 +15,7 @@ import {
   type PharmacyProfile,
   type Product,
 } from "@/lib/types";
+import Pagination, { CARDS_PER_PAGE, RECORDS_PER_PAGE, usePages } from "@/components/ui/Pagination";
 import Approach from "./Approach";
 import ContactCard from "./ContactCard";
 import SiteFooter from "./SiteFooter";
@@ -24,7 +25,6 @@ import styles from "./Disclosure.module.css";
 
 type Load = "loading" | "ready" | "error" | "offline";
 
-const PAGE = 60;
 const LOW_STOCK = 10;
 
 export default function Disclosure() {
@@ -178,10 +178,18 @@ function Status({ state }: { state: Load }) {
 
 /* ---------- Search + category filter ---------- */
 
-function useFiltered(products: Product[], listen = false) {
+function useFiltered(products: Product[], size: number, listen = false) {
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<Category | "all">("all");
-  const [limit, setLimit] = useState(PAGE);
+
+  // Items matching the search, before the type filter: the dialog counts these.
+  const searched = useMemo(
+    () => products.filter((p) => matches(query, p.brand_name, p.generic_name, p.manufacturer)),
+    [products, query],
+  );
+  const rows = useMemo(() => (cat === "all" ? searched : searched.filter((p) => p.category === cat)), [searched, cat]);
+  const pages = usePages(rows, size);
+  const { setPage } = pages;
 
   // The navbar's "Search medicines" bar searches this list.
   useEffect(() => {
@@ -189,17 +197,11 @@ function useFiltered(products: Product[], listen = false) {
     const onSearch = (e: Event) => {
       setQuery((e as CustomEvent<string>).detail ?? "");
       setCat("all");
-      setLimit(PAGE);
+      setPage(1);
     };
     window.addEventListener(SEARCH_EVENT, onSearch);
     return () => window.removeEventListener(SEARCH_EVENT, onSearch);
-  }, [listen]);
-  // Items matching the search, before the type filter: the dialog counts these.
-  const searched = useMemo(
-    () => products.filter((p) => matches(query, p.brand_name, p.generic_name, p.manufacturer)),
-    [products, query],
-  );
-  const rows = useMemo(() => (cat === "all" ? searched : searched.filter((p) => p.category === cat)), [searched, cat]);
+  }, [listen, setPage]);
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: searched.length };
     for (const p of searched) c[p.category] = (c[p.category] ?? 0) + 1;
@@ -209,17 +211,17 @@ function useFiltered(products: Product[], listen = false) {
     query,
     setQuery: (q: string) => {
       setQuery(q);
-      setLimit(PAGE);
+      setPage(1);
     },
     cat,
     setCat: (c: Category | "all") => {
       setCat(c);
-      setLimit(PAGE);
+      setPage(1);
     },
     rows,
     counts,
-    shown: rows.slice(0, limit),
-    more: () => setLimit((l) => l + PAGE),
+    pages,
+    shown: pages.shown,
   };
 }
 
@@ -351,17 +353,6 @@ function Toolbar({ id, f, center }: { id: string; f: ReturnType<typeof useFilter
   );
 }
 
-function ShowMore({ f }: { f: ReturnType<typeof useFiltered> }) {
-  if (f.shown.length >= f.rows.length) return null;
-  return (
-    <div className={styles.moreRow} data-no-print>
-      <button type="button" className={`${shared.button} ${shared.outlineAction}`} onClick={f.more}>
-        Show more ({(f.rows.length - f.shown.length).toLocaleString("en-IN")} left)
-      </button>
-    </div>
-  );
-}
-
 function Empty({ query }: { query: string }) {
   return (
     <p className={styles.empty}>
@@ -424,7 +415,8 @@ function ProductCard({ p }: { p: Product }) {
 }
 
 function PriceList({ products, state }: { products: Product[]; state: Load }) {
-  const f = useFiltered(products, true);
+  const f = useFiltered(products, CARDS_PER_PAGE, true);
+  const top = useRef<HTMLDivElement>(null);
   return (
     <section id="prices" className={styles.section} aria-labelledby="prices-title">
       <div className={shared.container}>
@@ -437,7 +429,9 @@ function PriceList({ products, state }: { products: Product[]; state: Load }) {
           </p>
         </header>
 
-        <Toolbar id="prices" f={f} />
+        <div ref={top} className={styles.listTop}>
+          <Toolbar id="prices" f={f} />
+        </div>
 
         {state !== "ready" ? (
           <Status state={state} />
@@ -450,7 +444,7 @@ function PriceList({ products, state }: { products: Product[]; state: Load }) {
             ))}
           </ul>
         )}
-        <ShowMore f={f} />
+        {state === "ready" && <Pagination pages={f.pages} label="Price list" top={top} />}
 
         <dl className={styles.definitions}>
           <div>
@@ -476,7 +470,8 @@ function stockStatus(qty: number) {
 }
 
 function StockList({ products, lastStock, state }: { products: Product[]; lastStock: string | null; state: Load }) {
-  const f = useFiltered(products);
+  const f = useFiltered(products, RECORDS_PER_PAGE);
+  const top = useRef<HTMLDivElement>(null);
   return (
     <section id="stock" className={`${styles.section} ${styles.sectionWash}`} aria-labelledby="stock-title">
       <div className={shared.container}>
@@ -495,7 +490,7 @@ function StockList({ products, lastStock, state }: { products: Product[]; lastSt
         </header>
       </div>
 
-      <div className={styles.stockWide}>
+      <div ref={top} className={`${styles.stockWide} ${styles.listTop}`}>
         {state !== "ready" ? <Status state={state} /> : <Toolbar id="stock" f={f} center />}
         {state !== "ready" ? null : f.rows.length === 0 ? (
           <Empty query={f.query} />
@@ -538,7 +533,7 @@ function StockList({ products, lastStock, state }: { products: Product[]; lastSt
             </table>
           </div>
         )}
-        <ShowMore f={f} />
+        {state === "ready" && <Pagination pages={f.pages} label="Weekly stock" top={top} />}
       </div>
     </section>
   );
@@ -613,6 +608,7 @@ function StoreDetails({ profile }: { profile: PharmacyProfile | null }) {
     ["Pharmacy", name],
     ["Address", profile?.address || HOSPITAL.fullAddress],
     ["Drug licence no.", profile?.drug_license_no ?? ""],
+    ["Licence holder", profile?.licence_holder ?? ""],
     ["GSTIN", profile?.gstin ?? ""],
     ["Phone", profile?.phone || HOSPITAL.bookingPhone],
     ["Email", profile?.email ?? ""],

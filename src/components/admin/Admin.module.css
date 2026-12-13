@@ -353,10 +353,9 @@
   color: var(--maya-color-danger);
 }
 
-.moreRow {
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
+/* Where a new page starts reading. */
+.listTop {
+  scroll-margin-top: 24px;
 }
 
 /* ---------- Pharmacists ---------- */

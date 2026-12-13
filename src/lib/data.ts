@@ -4,6 +4,7 @@ import type { AuditEntry, Pharmacist, PharmacyProfile, Product } from "./types";
 const PRODUCT_COLS =
   "id, category, manufacturer, brand_name, generic_name, pack_size, ptr, ptc, stock_qty, stock_updated_at, is_listed, image_path, updated_at";
 const PHARMACIST_COLS = "id, name, registration_number, qualification, shift, photo_path, is_active, sort_order, updated_at";
+
 const PROFILE_COLS = "name, address, drug_license_no, gstin, phone, email, hours, stock_checked_at, updated_at";
 
 const PAGE = 1000;
@@ -36,7 +37,10 @@ export async function fetchPharmacists(): Promise<Pharmacist[]> {
 }
 
 export async function fetchProfile(): Promise<PharmacyProfile | null> {
-  const { data, error } = await supabase().from("pharmacy_profile").select(PROFILE_COLS).maybeSingle();
+  const read = (cols: string) => supabase().from("pharmacy_profile").select(cols).maybeSingle<PharmacyProfile>();
+  let { data, error } = await read(`${PROFILE_COLS}, licence_holder`);
+  // 42703 = no such column: the licence_holder migration has not been run on this database yet.
+  if (error?.code === "42703") ({ data, error } = await read(PROFILE_COLS));
   if (error) throw error;
   return data as PharmacyProfile | null;
 }

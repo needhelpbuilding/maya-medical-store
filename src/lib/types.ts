@@ -50,6 +50,8 @@ export interface PharmacyProfile {
   name: string;
   address: string;
   drug_license_no: string;
+  /** Missing until migration 20261213000000 has been run. */
+  licence_holder?: string;
   gstin: string;
   phone: string;
   email: string;

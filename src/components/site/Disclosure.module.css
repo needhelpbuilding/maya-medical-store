@@ -501,10 +501,10 @@
 }
 
 /* ---------- Price list cards ---------- */
-/* Columns never go below 248px, so every card stays readable: 1 column on phones, up to 4 on desktop. */
+/* A page holds 12 items: 4 x 3 on desktop, 3 x 4 on tablets, 2 x 6 on phones. */
 .productGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 248px), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
   margin: 32px 0 0;
   padding: 0;
@@ -757,10 +757,9 @@
   font-size: var(--maya-text-body-md);
 }
 
-.moreRow {
-  display: flex;
-  justify-content: center;
-  margin-top: 24px;
+/* Where a new page starts reading. */
+.listTop {
+  scroll-margin-top: 24px;
 }
 
 .definitions {
@@ -985,10 +984,59 @@
   }
 }
 
-@media (max-width: 640px) {
-  .productMedia {
-    aspect-ratio: 16 / 9;
+@media (max-width: 1100px) {
+  .productGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
   }
+  /* The full names are explained under the list. */
+  .productPrices dt span {
+    display: none;
+  }
+  .productPrices .productPtc dd {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 720px) {
+  .productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .productMedia {
+    padding: 10px;
+  }
+  .productBody {
+    padding: 12px 12px 2px;
+  }
+  .productName {
+    font-size: 16px;
+  }
+  .productGeneric {
+    font-size: var(--maya-text-caption);
+  }
+  .productMeta {
+    font-size: var(--maya-text-label);
+  }
+  .productPrices {
+    padding-top: 12px;
+  }
+  .productPrices > div {
+    gap: 8px;
+    padding: 9px 0;
+  }
+  .productPrices dt {
+    font-size: var(--maya-text-caption);
+  }
+  .productPrices dd {
+    font-size: 15px;
+  }
+  .productPrices .productPtc dd {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 640px) {
   .hero {
     padding: 44px 0 40px;
   }

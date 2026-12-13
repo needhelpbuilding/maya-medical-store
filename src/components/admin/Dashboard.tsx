@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { fetchAudit, fetchPharmacists, fetchProducts, fetchProfile, friendlyError } from "@/lib/data";
 import { dateOnly, dateTime, daysSince, matches, rupees } from "@/lib/format";
 import { ASSETS } from "@/lib/site";
@@ -11,6 +11,7 @@ import { CATEGORIES, categoryLabel, type AuditEntry, type Category, type Pharmac
 import { clean, isEmail, isGstin, isPhone, len } from "@/lib/validate";
 import shared from "@/components/site/shared.module.css";
 import header from "@/components/site/SiteHeader.module.css";
+import Pagination, { RECORDS_PER_PAGE, usePages } from "@/components/ui/Pagination";
 import Select from "@/components/ui/Select";
 import ConfirmDialog from "./ConfirmDialog";
 import { FieldError, TextField, flow } from "./FlowShell";
@@ -260,8 +261,6 @@ function Thumb({ path }: { path: string | null }) {
 
 /* ---------- Price list & stock ---------- */
 
-const PAGE = 50;
-
 function ProductsPanel({
   products,
   profile,
@@ -279,7 +278,6 @@ function ProductsPanel({
 }) {
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<Category | "all" | "hidden">("all");
-  const [limit, setLimit] = useState(PAGE);
   const [checking, setChecking] = useState(false);
 
   const rows = useMemo(
@@ -291,6 +289,8 @@ function ProductsPanel({
       ),
     [products, query, cat],
   );
+  const pages = usePages(rows, RECORDS_PER_PAGE);
+  const top = useRef<HTMLDivElement>(null);
   const stale = daysSince(profile?.stock_checked_at) > 7;
 
   return (
@@ -327,7 +327,7 @@ function ProductsPanel({
         </p>
       )}
 
-      <div className={styles.toolbar}>
+      <div ref={top} className={`${styles.toolbar} ${styles.listTop}`}>
         <label className={styles.search}>
           <span className={shared.visuallyHidden}>Search items</span>
           <input
@@ -337,7 +337,7 @@ function ProductsPanel({
             maxLength={80}
             onChange={(e) => {
               setQuery(e.target.value);
-              setLimit(PAGE);
+              pages.setPage(1);
             }}
           />
         </label>
@@ -352,7 +352,7 @@ function ProductsPanel({
           ]}
           onChange={(v) => {
             setCat(v);
-            setLimit(PAGE);
+            pages.setPage(1);
           }}
         />
         <p className={styles.count} aria-live="polite">
@@ -378,7 +378,7 @@ function ProductsPanel({
               </tr>
             </thead>
             <tbody>
-              {rows.slice(0, limit).map((p) => (
+              {pages.shown.map((p) => (
                 <tr key={p.id} data-hidden={!p.is_listed || undefined}>
                   <td className={`${styles.strong} ${styles.cellMain}`}>
                     <span className={styles.itemCell}>
@@ -413,13 +413,7 @@ function ProductsPanel({
           </table>
         </div>
       )}
-      {rows.length > limit && (
-        <div className={styles.moreRow}>
-          <button type="button" className={`${shared.button} ${shared.outlineAction} square-keep`} onClick={() => setLimit((l) => l + PAGE)}>
-            Show more ({(rows.length - limit).toLocaleString("en-IN")} left)
-          </button>
-        </div>
-      )}
+      <Pagination pages={pages} label="Price list and stock" top={top} />
     </>
   );
 }
@@ -493,11 +487,13 @@ function StorePanel({ profile, onSaved }: { profile: PharmacyProfile | null; onS
     name: profile?.name ?? "",
     address: profile?.address ?? "",
     drug_license_no: profile?.drug_license_no ?? "",
+    licence_holder: profile?.licence_holder ?? "",
     gstin: profile?.gstin ?? "",
     phone: profile?.phone ?? "",
     email: profile?.email ?? "",
     hours: profile?.hours ?? "",
   }));
+  const hasHolder = profile?.licence_holder !== undefined;
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -507,6 +503,7 @@ function StorePanel({ profile, onSaved }: { profile: PharmacyProfile | null; onS
     name: !len(d.name, 2, 120),
     address: !len(d.address, 0, 400),
     licence: !len(d.drug_license_no, 0, 120),
+    holder: !len(d.licence_holder ?? "", 0, 120),
     gstin: !isGstin(d.gstin.trim().toUpperCase()),
     phone: !isPhone(d.phone.trim()),
     email: !isEmail(d.email.trim()),
@@ -525,6 +522,8 @@ function StorePanel({ profile, onSaved }: { profile: PharmacyProfile | null; onS
       name: clean(d.name),
       address: clean(d.address),
       drug_license_no: clean(d.drug_license_no),
+      // Older databases do not have this column until the migration is run.
+      ...(hasHolder ? { licence_holder: clean(d.licence_holder ?? "") } : {}),
       gstin: d.gstin.trim().toUpperCase(),
       phone: d.phone.trim(),
       email: d.email.trim().toLowerCase(),
@@ -551,6 +550,9 @@ function StorePanel({ profile, onSaved }: { profile: PharmacyProfile | null; onS
       <TextField id="s-address" label="Address" value={d.address} onChange={(v) => set({ address: v })} maxLength={400} error="Keep the address under 400 characters." showError={tried && errors.address} i={0} />
       <div className={flow.pair}>
         <TextField id="s-licence" label="Drug licence number(s)" value={d.drug_license_no} onChange={(v) => set({ drug_license_no: v })} maxLength={120} placeholder="Form 20 / Form 21" error="Keep this under 120 characters." showError={tried && errors.licence} i={0} />
+        {hasHolder && (
+          <TextField id="s-holder" label="Licence holder's name" value={d.licence_holder ?? ""} onChange={(v) => set({ licence_holder: v })} maxLength={120} placeholder="As written on the licence" error="Keep this under 120 characters." showError={tried && errors.holder} i={0} />
+        )}
         <TextField id="s-gstin" label="GSTIN" value={d.gstin} onChange={(v) => set({ gstin: v.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 15) })} spellCheck={false} placeholder="09ABCDE1234F1Z5" error="A GSTIN has 15 characters, starting with 2 digits." showError={tried && errors.gstin} i={0} />
         <TextField id="s-phone" label="Phone" type="tel" value={d.phone} onChange={(v) => set({ phone: v })} maxLength={20} placeholder="+91 …" error="Enter a valid phone number." showError={tried && errors.phone} i={0} />
         <TextField id="s-email" label="Email" type="email" value={d.email} onChange={(v) => set({ email: v })} maxLength={254} error="Enter a valid email." showError={tried && errors.email} i={0} />
@@ -589,6 +591,8 @@ const TABLE: Record<string, string> = { products: "Item", pharmacists: "Pharmaci
 function ActivityPanel() {
   const [rows, setRows] = useState<AuditEntry[] | null>(null);
   const [error, setError] = useState("");
+  const pages = usePages(rows ?? [], RECORDS_PER_PAGE);
+  const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     fetchAudit(200)
       .then(setRows)
@@ -596,7 +600,7 @@ function ActivityPanel() {
   }, []);
   return (
     <>
-      <div className={styles.panelHead}>
+      <div ref={top} className={`${styles.panelHead} ${styles.listTop}`}>
         <div>
           <h1 className={styles.panelTitle}>Activity log</h1>
           <p className={styles.muted}>Every change, who made it and when. Entries cannot be edited or deleted.</p>
@@ -619,7 +623,7 @@ function ActivityPanel() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((e) => (
+              {pages.shown.map((e) => (
                 <tr key={e.id}>
                   <td className={`${styles.nowrap} ${styles.cellMain}`}>{dateTime(e.occurred_at)}</td>
                   <td data-label="Who" className={styles.breakAll}>{e.actor_email ?? "—"}</td>
@@ -638,6 +642,7 @@ function ActivityPanel() {
           </table>
         </div>
       )}
+      <Pagination pages={pages} label="Activity log" top={top} />
     </>
   );
 }
