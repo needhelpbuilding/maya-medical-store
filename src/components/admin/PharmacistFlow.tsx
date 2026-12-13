@@ -6,7 +6,7 @@ import { friendlyError } from "@/lib/data";
 import { PHOTO_BUCKET, photoUrl, supabase } from "@/lib/supabase";
 import type { Pharmacist, PharmacistInput } from "@/lib/types";
 import { MAX_PHOTO_BYTES, PHOTO_TYPES, clean, len, sniffImage } from "@/lib/validate";
-import FlowShell, { Arrow, Check, FieldError, Heading, Lead, Nav, PrimaryButton, TextField, flow, focusFirstInvalid, rv } from "./FlowShell";
+import FlowShell, { Check, FieldError, Heading, Lead, Nav, PrimaryButton, TextField, flow, focusFirstInvalid, rv } from "./FlowShell";
 import styles from "./Admin.module.css";
 
 const CRUMBS = ["Details", "Photo", "Review", "Saved"];
@@ -202,8 +202,7 @@ export default function PharmacistFlow({
       <Lead i={2}>{clean(d.name)}’s details are saved.</Lead>
       <Nav i={3}>
         <PrimaryButton onClick={onClose} i={4}>
-          Back to the list{"  "}
-          <Arrow />
+          Back to the list
         </PrimaryButton>
       </Nav>
     </>,
@@ -244,8 +243,7 @@ function StepDetails({ d, set, next }: { d: Draft; set: (p: Partial<Draft>) => v
       </div>
       <Nav i={7}>
         <PrimaryButton type="submit" width={220} i={8}>
-          Photo{"  "}
-          <Arrow />
+          Photo
         </PrimaryButton>
       </Nav>
     </form>
@@ -325,8 +323,7 @@ function StepPhoto({
       </Check>
       <Nav onBack={back} i={4}>
         <PrimaryButton onClick={next} width={220} i={5}>
-          Review{"  "}
-          <Arrow />
+          Review
         </PrimaryButton>
       </Nav>
     </>

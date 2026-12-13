@@ -9,7 +9,7 @@ import { CATEGORIES, categoryLabel, type Category, type Product, type ProductInp
 import { MAX_SOURCE_BYTES, toProductJpeg } from "@/lib/image";
 import { MAX_PHOTO_BYTES, clean, isMoney, isQty, len } from "@/lib/validate";
 import CameraCapture, { CameraIcon, ImageIcon } from "./CameraCapture";
-import FlowShell, { Arrow, Check, FieldError, Heading, Lead, Nav, PrimaryButton, TextField, flow, focusFirstInvalid, rv } from "./FlowShell";
+import FlowShell, { Check, FieldError, Heading, Lead, Nav, PrimaryButton, TextField, flow, focusFirstInvalid, rv } from "./FlowShell";
 import styles from "./Admin.module.css";
 
 const CRUMBS = ["Product", "Photo", "Prices", "Stock", "Review", "Saved"];
@@ -261,8 +261,7 @@ export default function ProductFlow({
           </button>
         )}
         <PrimaryButton onClick={onClose} i={4}>
-          Back to the list{"  "}
-          <Arrow />
+          Back to the list
         </PrimaryButton>
       </Nav>
     </>,
@@ -317,8 +316,7 @@ function StepProduct({ d, set, next }: StepArgs) {
 
       <Nav i={6}>
         <PrimaryButton type="submit" width={220} i={7}>
-          Photo{"  "}
-          <Arrow />
+          Photo
         </PrimaryButton>
       </Nav>
     </form>
@@ -374,8 +372,7 @@ function StepPrices({ d, set, back, next }: StepArgs) {
 
       <Nav onBack={back} i={5}>
         <PrimaryButton type="submit" width={220} i={6}>
-          Stock{"  "}
-          <Arrow />
+          Stock
         </PrimaryButton>
       </Nav>
     </form>
@@ -409,8 +406,7 @@ function StepStock({ d, set, back, next }: StepArgs) {
       </Check>
       <Nav onBack={back} i={4}>
         <PrimaryButton type="submit" width={220} i={5}>
-          Review{"  "}
-          <Arrow />
+          Review
         </PrimaryButton>
       </Nav>
     </form>
@@ -524,8 +520,7 @@ function StepImage({
       )}
       <Nav onBack={back} i={3}>
         <PrimaryButton onClick={next} width={220} i={4}>
-          Prices{"  "}
-          <Arrow />
+          Prices
         </PrimaryButton>
       </Nav>
     </>
