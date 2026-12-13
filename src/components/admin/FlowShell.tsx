@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { Check as CheckMark, X } from "lucide-react";
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ASSETS } from "@/lib/site";
@@ -110,9 +111,7 @@ export default function FlowShell({
 
             {onExit && (
               <button type="button" className={`${styles.exit} square-keep`} onClick={onExit} aria-label={exitText}>
-                <svg viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
+                <X size={26} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -319,7 +318,7 @@ export function Check({
     <label className={styles.consent} {...rv(i)}>
       <input className={styles.srInput} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span className={styles.consentBox} aria-hidden="true">
-        <span className={styles.consentTick}>✓</span>
+        <CheckMark className={styles.consentTick} size={18} strokeWidth={2.4} />
       </span>
       <span>{children}</span>
     </label>

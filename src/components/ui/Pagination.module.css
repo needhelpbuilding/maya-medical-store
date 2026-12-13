@@ -123,6 +123,20 @@
   }
 }
 
+@media (max-width: 380px) {
+  .nav {
+    gap: 6px;
+  }
+  .step {
+    gap: 4px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+  .compact {
+    font-size: 14px;
+  }
+}
+
 @media print {
   .root {
     display: none;

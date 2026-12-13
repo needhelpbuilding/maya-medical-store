@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { Star } from "lucide-react";
 import { ASSETS, HOSPITAL, tel } from "@/lib/site";
 import shared from "./shared.module.css";
 import styles from "./SiteFooter.module.css";
@@ -82,8 +83,8 @@ export default function SiteFooter() {
                     {HOSPITAL.emergencyPhone}
                   </a>
                   <p className={styles.opd}>
-                    OPD / Reception: <a href={tel(HOSPITAL.bookingPhone)}>{HOSPITAL.bookingPhone}</a>
-                    {"  •  "}
+                    <span>OPD and reception:</span>
+                    <a href={tel(HOSPITAL.bookingPhone)}>{HOSPITAL.bookingPhone}</a>
                     <a href={tel(HOSPITAL.secondaryPhone)}>{HOSPITAL.secondaryPhone}</a>
                   </p>
                 </div>
@@ -92,7 +93,8 @@ export default function SiteFooter() {
 
             <div className={styles.pills}>
               <a className={`${styles.pill} ${styles.pillSolid}`} href={JUSTDIAL} target="_blank" rel="noopener noreferrer">
-                JUSTDIAL PROFILE (5.0 ★)
+                JUSTDIAL PROFILE 5.0
+                <Star size={14} fill="currentColor" aria-hidden="true" />
               </a>
               <a className={`${styles.pill} ${styles.pillOutline}`} href={tel(HOSPITAL.bookingPhone)}>
                 CONTACT US

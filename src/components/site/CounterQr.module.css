@@ -403,18 +403,25 @@
   }
 
   .steps {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    gap: 8px;
   }
 
   .step {
-    flex-direction: row;
-    padding: 12px 14px;
-    text-align: left;
+    padding: 14px 6px;
+    text-align: center;
+  }
+
+  .stepIcon {
+    width: 44px;
+    height: 44px;
   }
 
   .stepText {
-    align-items: flex-start;
+    font-size: 14px;
+  }
+
+  .stepHindi {
+    font-size: 13px;
   }
 
   .bottom {

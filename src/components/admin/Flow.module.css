@@ -20,7 +20,7 @@
   color: var(--maya-color-navy-900);
   font-family: var(--f-sans);
   -webkit-font-smoothing: antialiased;
-  animation: overlayIn 360ms var(--maya-ease-out) both;
+  animation: overlayIn 600ms var(--maya-ease-out) both;
 }
 
 .overlay[lang="hi"] {
@@ -29,7 +29,7 @@
 }
 
 .overlay[data-state="closing"] {
-  animation: overlayOut 260ms ease-in both;
+  animation: overlayOut 420ms ease-in-out both;
   pointer-events: none;
 }
 
@@ -237,7 +237,7 @@
 .stage [data-reveal] {
   animation:
     revealMove var(--maya-duration-spring) var(--maya-ease-spring) backwards,
-    revealFade 440ms var(--maya-ease-out) backwards;
+    revealFade 700ms var(--maya-ease-out) backwards;
   animation-delay: calc(var(--i, 0) * var(--maya-reveal-stagger) + 40ms);
 }
 
@@ -374,7 +374,7 @@
   line-height: 1.4;
   animation:
     revealMove var(--maya-duration-spring-snappy) var(--maya-ease-spring-snappy) both,
-    revealFade 240ms ease both;
+    revealFade 420ms ease both;
   --reveal-from: -4px;
 }
 
@@ -1690,9 +1690,12 @@
     font-size: 17px;
   }
 
+  .chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .langGrid,
   .deptGrid,
-  .chips,
   .pair {
     grid-template-columns: minmax(0, 1fr);
   }

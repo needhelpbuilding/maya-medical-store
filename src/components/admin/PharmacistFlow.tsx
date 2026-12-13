@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { Check as CheckMark } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { friendlyError } from "@/lib/data";
 import { PHOTO_BUCKET, photoUrl, supabase } from "@/lib/supabase";
@@ -193,7 +194,7 @@ export default function PharmacistFlow({
     <>
       <div className={flow.success} {...rv(0)}>
         <span className={flow.successTick} aria-hidden="true">
-          ✓
+          <CheckMark size={30} />
         </span>
       </div>
       <h2 className={`${flow.title} ${flow.titleSm} ${flow.confirmedTitle}`} data-step-heading="" tabIndex={-1} {...rv(1)}>

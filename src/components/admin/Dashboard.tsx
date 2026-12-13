@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { BriefcaseMedical, ExternalLink, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { fetchAudit, fetchPharmacists, fetchProducts, fetchProfile, friendlyError } from "@/lib/data";
@@ -110,11 +111,11 @@ export default function Dashboard({ email, onSignOut }: { email: string; onSignO
             </Link>
             <div className={styles.navActions}>
               <Link href="/" target="_blank" rel="noopener" className={styles.navLink} aria-label="View public page (opens in a new tab)">
-                <ExternalIcon />
+                <ExternalLink size={18} aria-hidden="true" />
                 <span>View public page</span>
               </Link>
               <button type="button" className={`${styles.navBtn} square-keep`} onClick={onSignOut} aria-label="Sign out">
-                <SignOutIcon />
+                <LogOut size={18} aria-hidden="true" />
                 <span>Sign out</span>
               </button>
             </div>
@@ -225,36 +226,13 @@ export default function Dashboard({ email, onSignOut }: { email: string; onSignO
   );
 }
 
-function ExternalIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M14 4h6v6" />
-      <path d="M20 4l-9 9" />
-      <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-    </svg>
-  );
-}
-
-function SignOutIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
-      <path d="M10 17l-5-5 5-5" />
-      <path d="M5 12h11" />
-    </svg>
-  );
-}
-
 function Thumb({ path }: { path: string | null }) {
   const src = productImageUrl(path);
   return src ? (
     <img className={styles.thumb} src={src} alt="" width={44} height={44} loading="lazy" />
   ) : (
     <span className={styles.thumb} aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="4" y="7" width="16" height="13" rx="2" />
-        <path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M12 11v5M9.5 13.5h5" />
-      </svg>
+      <BriefcaseMedical size={22} strokeWidth={1.6} />
     </span>
   );
 }
