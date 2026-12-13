@@ -57,11 +57,14 @@ In the browser:
 
 ### 1. Supabase
 
-1. Create a project at [supabase.com](https://supabase.com) (region: Mumbai).
+1. Use the hospital's Supabase project (`ckkvjabmnvljajtdedog`). It is shared with
+   the website, reception, founder, doctor and patient apps, whose tables are in
+   the `maya-reception` repository. Sign-in settings there apply to every app.
 2. **SQL editor** → run the files in `supabase/migrations/` in name order:
    `20261209000000_init.sql`, `20261209010000_product_images.sql`,
-   `20261209020000_password_only_admin.sql`.
-3. **Authentication → Sign In / Providers → Email**: turn **off** "Allow new users to sign up".
+   `20261209020000_password_only_admin.sql`, `20261213000000_licence_holder.sql`.
+3. **Authentication → Sign In / Providers → Email**: turn **off** "Allow new users to sign up"
+   (the `maya-reception` README says when it may be turned on, for patients).
 4. **Authentication → Users → Add user**: create each admin with a strong password.
 5. Make them admins (SQL editor):
 
