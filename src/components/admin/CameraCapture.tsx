@@ -1,5 +1,6 @@
 "use client";
 
+import { Camera, ImageIcon as PictureIcon, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useScrollLock } from "@/lib/useScrollLock";
 import styles from "./Camera.module.css";
@@ -97,9 +98,7 @@ export default function CameraCapture({ onCapture, onClose }: { onCapture: (phot
           Take a photo of the pack
         </h2>
         <button type="button" className={`${styles.close} square-keep`} onClick={onClose} aria-label="Close camera">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
+          <X size={24} aria-hidden="true" />
         </button>
       </div>
 
@@ -132,21 +131,6 @@ export default function CameraCapture({ onCapture, onClose }: { onCapture: (phot
   );
 }
 
-export function CameraIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
-      <circle cx="12" cy="13" r="3.5" />
-    </svg>
-  );
-}
+export const CameraIcon = () => <Camera size={20} aria-hidden="true" />;
 
-export function ImageIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="4" y="4" width="16" height="16" rx="2" />
-      <circle cx="9.5" cy="9.5" r="1.5" />
-      <path d="M20 15l-4.5-4.5L6 20" />
-    </svg>
-  );
-}
+export const ImageIcon = () => <PictureIcon size={20} aria-hidden="true" />;

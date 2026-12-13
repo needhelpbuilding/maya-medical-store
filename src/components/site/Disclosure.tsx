@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { BriefcaseMedical, ListFilter, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { fetchPharmacists, fetchProducts, fetchProfile } from "@/lib/data";
 import { dateOnly, matches, rupees } from "@/lib/format";
@@ -225,19 +226,6 @@ function useFiltered(products: Product[], size: number, listen = false) {
   };
 }
 
-function FunnelIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M4 5h16l-6.2 7.4v5.4l-3.6 1.8v-7.2L4 5Z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 /** "Filter" button that opens a dialog for choosing the product type. */
 function FilterButton({ id, f }: { id: string; f: ReturnType<typeof useFiltered> }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -262,7 +250,7 @@ function FilterButton({ id, f }: { id: string; f: ReturnType<typeof useFiltered>
         data-active={active ? "true" : undefined}
         onClick={show}
       >
-        <FunnelIcon />
+        <ListFilter size={20} aria-hidden="true" />
         <span>{label ? `Filter: ${label}` : "Filter"}</span>
       </button>
 
@@ -284,9 +272,7 @@ function FilterButton({ id, f }: { id: string; f: ReturnType<typeof useFiltered>
             <p className={styles.filterSub}>Show one type of product{f.query ? " in your search" : ""}.</p>
           </div>
           <button type="button" className={`${styles.filterClose} square-keep`} aria-label="Close" onClick={close}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
+            <X size={24} aria-hidden="true" />
           </button>
         </div>
         <fieldset className={styles.filterGroup}>
@@ -330,10 +316,7 @@ function Toolbar({ id, f, center }: { id: string; f: ReturnType<typeof useFilter
       <label className={styles.search}>
         <span className={shared.visuallyHidden}>Search by brand, generic name or manufacturer</span>
         <span className={styles.searchIcon} aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
-            <path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          <Search size={18} />
         </span>
         <input
           id={`${id}-search`}
@@ -363,16 +346,6 @@ function Empty({ query }: { query: string }) {
 
 /* ---------- Price list ---------- */
 
-function PackIcon() {
-  return (
-    <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <rect x="9" y="14" width="30" height="26" rx="4" stroke="currentColor" strokeWidth="2" />
-      <path d="M15 14V10a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4" stroke="currentColor" strokeWidth="2" />
-      <path d="M24 21v12M18 27h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 /** One price-list item, shown like a store product: image, names, then the two prices. */
 function ProductCard({ p }: { p: Product }) {
   const img = productImageUrl(p.image_path);
@@ -383,7 +356,7 @@ function ProductCard({ p }: { p: Product }) {
           <img src={img} alt={`${p.brand_name} pack`} width={320} height={240} loading="lazy" decoding="async" />
         ) : (
           <span className={styles.productPlaceholder}>
-            <PackIcon />
+            <BriefcaseMedical size={44} strokeWidth={1.5} aria-hidden="true" />
           </span>
         )}
       </div>

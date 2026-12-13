@@ -842,6 +842,34 @@
   }
 }
 
+@media (max-width: 700px) {
+  .people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .person {
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .personPhoto {
+    width: 100%;
+    height: 140px;
+    object-position: top center;
+  }
+
+  .personName {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+  }
+
+  .personActions {
+    margin-left: -8px;
+  }
+}
+
 @media (max-width: 640px) {
   .dash {
     --pad: var(--maya-gutter-mobile);

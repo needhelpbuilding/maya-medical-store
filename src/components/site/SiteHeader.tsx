@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { Search, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { matches } from "@/lib/format";
@@ -22,24 +23,6 @@ function runSearch(query: string) {
   window.dispatchEvent(new CustomEvent<string>(SEARCH_EVENT, { detail: query.trim() }));
   document.getElementById("prices")?.scrollIntoView({ behavior: "smooth", block: "start" });
   history.replaceState(null, "", "#prices");
-}
-
-function SearchIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
-      <path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function UserIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
 }
 
 type Suggestion = { id: string; name: string; sub: string };
@@ -147,7 +130,7 @@ function SearchForm({
         onKeyDown={onKeyDown}
       />
       <button type="submit" className={`${styles.searchButton} square-keep`} aria-label="Search">
-        <SearchIcon />
+        <Search size={18} aria-hidden="true" />
       </button>
       <ul id={listId} role="listbox" className={styles.suggest} hidden={!open} aria-label="Suggestions">
         {list.map((s, i) => (
@@ -233,7 +216,7 @@ export default function SiteHeader({ products = [] }: { products?: Product[] }) 
           </div>
 
           <Link href="/admin" className={styles.login}>
-            <UserIcon />
+            <UserRound size={22} aria-hidden="true" />
             <span>Admin Login</span>
           </Link>
 
@@ -273,9 +256,7 @@ export default function SiteHeader({ products = [] }: { products?: Product[] }) 
               aria-label="Close menu"
               onClick={() => setOpen(false)}
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
+              <X size={26} aria-hidden="true" />
             </button>
           </div>
           <div className={styles.menuBody}>
@@ -292,7 +273,7 @@ export default function SiteHeader({ products = [] }: { products?: Product[] }) 
               ),
             )}
             <Link href="/admin" className={`${styles.menuLink} ${styles.menuLogin}`} onClick={() => setOpen(false)}>
-              <UserIcon />
+              <UserRound size={22} aria-hidden="true" />
               Admin Login
             </Link>
           </div>

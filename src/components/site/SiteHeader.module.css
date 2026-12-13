@@ -487,15 +487,49 @@
     display: inline-flex;
   }
 
-  /* Full-page menu */
-  .mobileMenu[data-open="true"] {
+  /* Full-page menu: fades in, links follow one after the other; fades out on close. */
+  .mobileMenu {
+    opacity: 0;
+    transition:
+      opacity var(--maya-duration-spring-snappy) var(--maya-ease-spring),
+      display var(--maya-duration-spring-snappy) allow-discrete;
+  }
+
+  .mobileMenu[data-open="true"] .menuBody > * {
+    animation: menuIn var(--maya-duration-reveal) var(--maya-ease-spring) backwards;
+  }
+
+  .mobileMenu[data-open="true"] .menuBody > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+
+  .mobileMenu[data-open="true"] .menuBody > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+
+  .mobileMenu[data-open="true"] .menuBody > :nth-child(n + 4) {
+    animation-delay: 210ms;
+  }
+
+  .mobileMenu {
     position: fixed;
     inset: 0;
     z-index: 100;
-    display: flex;
     flex-direction: column;
     overflow-y: auto;
     background: var(--maya-color-white);
+  }
+
+  .mobileMenu[data-open="true"] {
+    display: flex;
+    opacity: 1;
+  }
+
+  /* Must come after the rule above, or it has no effect. */
+  @starting-style {
+    .mobileMenu[data-open="true"] {
+      opacity: 0;
+    }
   }
 
   .menuTop {
@@ -611,5 +645,20 @@
 
   .wordmarkSub {
     font-size: 8.5px;
+  }
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobileMenu,
+  .mobileMenu[data-open="true"] .menuBody > * {
+    animation: none;
+    transition: none;
   }
 }

@@ -136,17 +136,15 @@
   /* ---------- Motion ---------- */
   --maya-ease-out: cubic-bezier(0, 0, 0.58, 1);
   --maya-ease-in-out: cubic-bezier(0.5, 0, 0.5, 1);
-  /* Spring easings. Fallbacks for browsers without linear(); the true damped
-     springs are defined in the @supports block below. Use them for movement
-     (translate, rotate, width) — never for scaling. */
-  --maya-ease-spring: cubic-bezier(0.22, 1, 0.36, 1.04);   /* ~4% overshoot: reveals, page transitions */
-  --maya-ease-spring-snappy: cubic-bezier(0.25, 1, 0.4, 1); /* settled: dropdowns, selection rings */
-  --maya-duration-fast: 200ms;
-  --maya-duration-reveal: 650ms;
-  --maya-duration-spring: 760ms;
-  --maya-duration-spring-snappy: 460ms;
+  /* Movement settles softly and never overshoots. Slow on purpose. */
+  --maya-ease-spring: cubic-bezier(0.25, 0.8, 0.25, 1);        /* reveals, page transitions */
+  --maya-ease-spring-snappy: cubic-bezier(0.25, 0.8, 0.25, 1); /* dropdowns, selection rings */
+  --maya-duration-fast: 320ms;
+  --maya-duration-reveal: 900ms;
+  --maya-duration-spring: 1000ms;
+  --maya-duration-spring-snappy: 620ms;
   --maya-reveal-distance: 18px;
-  --maya-reveal-stagger: 55ms;
+  --maya-reveal-stagger: 70ms;
 
   /* ---------- Booking flow surfaces ----------
      Gradient stops only; pair with an angle at the call site, e.g.
@@ -173,12 +171,4 @@
   --maya-dropdown-item-hover-color: var(--maya-color-blue-700);
   --maya-dropdown-item-size: 15px;
   --maya-dropdown-shift: 6px;   /* closed menus sit this far below their open position */
-}
-
-@supports (transition-timing-function: linear(0, 1)) {
-  :root {
-    /* Damped springs (ζ = 0.72 and ζ = 0.86), sampled into linear(). */
-    --maya-ease-spring: linear(0, 0.027 2.8%, 0.096 5.6%, 0.19 8.3%, 0.297 11.1%, 0.408 13.9%, 0.517 16.7%, 0.617 19.4%, 0.707 22.2%, 0.785 25%, 0.85 27.8%, 0.904 30.6%, 0.947 33.3%, 0.979 36.1%, 1.003 38.9%, 1.019 41.7%, 1.03 44.4%, 1.036 47.2%, 1.038 50%, 1.038 52.8%, 1.036 55.6%, 1.032 58.3%, 1.028 61.1%, 1.024 63.9%, 1.02 66.7%, 1.016 69.4%, 1.012 72.2%, 1.009 75%, 1.007 77.8%, 1.004 80.6%, 1.003 83.3%, 1.001 86.1%, 1 88.9%, 0.999 91.7%, 0.999 94.4%, 0.999 97.2%, 1);
-    --maya-ease-spring-snappy: linear(0, 0.019 2.8%, 0.067 5.6%, 0.135 8.3%, 0.213 11.1%, 0.296 13.9%, 0.379 16.7%, 0.46 19.4%, 0.536 22.2%, 0.606 25%, 0.669 27.8%, 0.725 30.6%, 0.774 33.3%, 0.817 36.1%, 0.853 38.9%, 0.884 41.7%, 0.909 44.4%, 0.931 47.2%, 0.948 50%, 0.962 52.8%, 0.973 55.6%, 0.982 58.3%, 0.989 61.1%, 0.994 63.9%, 0.998 66.7%, 1.001 69.4%, 1.003 72.2%, 1.004 75%, 1.005 77.8%, 1.005 80.6%, 1.005 83.3%, 1.005 86.1%, 1.005 88.9%, 1.004 91.7%, 1.004 94.4%, 1.003 97.2%, 1);
-  }
 }

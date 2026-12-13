@@ -12,6 +12,36 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Scrollbar: a dark blue block on white. */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: var(--maya-color-white);
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  border: 4px solid transparent;
+  border-radius: 6px;
+  background: var(--maya-color-navy-800) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--maya-color-navy-900) padding-box;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--maya-color-navy-800) var(--maya-color-white);
+    scrollbar-width: thin;
+  }
+}
+
 body {
   margin: 0;
   background: var(--maya-color-white);

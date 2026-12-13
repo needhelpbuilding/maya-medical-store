@@ -63,7 +63,7 @@
 .contactRow {
   display: flex;
   gap: 12px;
-  margin-left: -8px;
+  margin-left: 0;
 }
 
 .emergencyRow {
@@ -107,13 +107,19 @@
 }
 
 .opd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
   margin: 15px 0 0;
   color: var(--maya-color-mist-100);
   font-family: var(--maya-font-sans);
   font-size: var(--maya-text-caption);
   font-weight: var(--maya-weight-medium);
   line-height: 1.55;
-  white-space: pre-wrap;
+}
+
+.opd a {
+  white-space: nowrap;
 }
 
 .footer .emergencyPhone:hover,
@@ -125,10 +131,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  margin: 50px 0 0 -8px;
+  margin: 50px 0 0;
 }
 
 .pill {
+  gap: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

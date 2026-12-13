@@ -262,20 +262,40 @@
   box-shadow: var(--maya-dropdown-shadow);
 }
 
-.filterDialog[open] {
-  animation: filterIn var(--maya-duration-spring-snappy) var(--maya-ease-spring-snappy);
+.filterDialog,
+.filterDialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--maya-duration-spring-snappy) var(--maya-ease-spring),
+    transform var(--maya-duration-spring-snappy) var(--maya-ease-spring),
+    display var(--maya-duration-spring-snappy) allow-discrete,
+    overlay var(--maya-duration-spring-snappy) allow-discrete;
+}
+
+.filterDialog {
+  transform: translateY(var(--filter-from, 14px));
+}
+
+.filterDialog[open],
+.filterDialog[open]::backdrop {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .filterDialog[open],
+  .filterDialog[open]::backdrop {
+    opacity: 0;
+  }
+
+  .filterDialog[open] {
+    transform: translateY(var(--filter-from, 14px));
+  }
 }
 
 .filterDialog::backdrop {
   background: rgba(18, 49, 78, 0.45);
   backdrop-filter: blur(2px);
-}
-
-@keyframes filterIn {
-  from {
-    opacity: 0;
-    transform: translateY(var(--maya-dropdown-shift));
-  }
 }
 
 .filterHead {
@@ -472,20 +492,15 @@
     border-radius: var(--maya-radius-md) var(--maya-radius-md) 0 0;
   }
 
-  .filterDialog[open] {
-    animation: sheetIn var(--maya-duration-spring) var(--maya-ease-spring);
-  }
-}
-
-@keyframes sheetIn {
-  from {
-    transform: translateY(100%);
+  .filterDialog {
+    --filter-from: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .filterDialog[open] {
-    animation: none;
+  .filterDialog,
+  .filterDialog::backdrop {
+    transition: none;
   }
 
   .filterDot::after {
@@ -980,7 +995,10 @@
     font-size: 44px;
   }
   .definitions {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .definitions div {
+    padding: 16px;
   }
 }
 
@@ -1047,8 +1065,31 @@
     font-size: var(--maya-text-body-md);
   }
   .metricList {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+    gap: 12px;
+  }
+  .metricValue {
+    font-size: clamp(24px, 8vw, 34px);
+  }
+  .metricLabel {
+    font-size: var(--maya-text-caption);
+  }
+  .people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .personBody {
+    padding: 14px 12px 4px;
+  }
+  .personName {
+    font-size: 17px;
+  }
+  .personFacts > div {
+    display: block;
+    padding: 9px 0;
+  }
+  .personFacts dd {
+    margin-top: 2px;
+    text-align: left;
   }
   .section {
     padding: 56px 0;
@@ -1060,7 +1101,7 @@
     margin-left: 0;
   }
 
-  /* Tables become stacked cards on phones. */
+  /* Tables become cards on phones, two across. */
   .tableWrap {
     overflow: visible;
     border: 0;
@@ -1079,9 +1120,13 @@
   .table td {
     display: block;
   }
+  .table tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
   .table tr {
-    margin-bottom: 12px;
-    padding: 14px 16px;
+    padding: 12px;
     border: 1px solid var(--maya-color-line-300);
     border-radius: var(--maya-radius-md);
     background: var(--maya-color-white);
@@ -1090,16 +1135,14 @@
     background: transparent;
   }
   .table td {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
     padding: 5px 0;
     border: 0;
-    text-align: right;
+    text-align: left;
+    overflow-wrap: anywhere;
   }
   .table td::before {
     content: attr(data-label);
-    flex: none;
+    display: block;
     color: var(--maya-color-text);
     font-size: var(--maya-text-label);
     font-weight: var(--maya-weight-medium);
