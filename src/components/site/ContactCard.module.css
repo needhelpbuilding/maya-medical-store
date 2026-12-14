@@ -76,31 +76,12 @@
 }
 
 .map {
-  position: relative;
   display: block;
-  min-width: 0;
-  min-height: clamp(400px, 38vw, 540px);
-  overflow: hidden;
-}
-
-/* Image is pre-cropped to the map. */
-.map img {
-  position: absolute;
-  inset: 0;
   width: 100%;
+  min-width: 0;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 50%;
-  transition: transform 500ms var(--maya-ease-out);
-}
-
-.map:hover img {
-  transform: scale(1.02);
-}
-
-.map:focus-visible {
-  outline: 3px solid var(--maya-color-blue-600);
-  outline-offset: -3px;
+  min-height: clamp(400px, 38vw, 540px);
+  border: 0;
 }
 
 @media (max-width: 900px) {
@@ -115,6 +96,7 @@
   }
 
   .map {
+    height: auto;
     min-height: 0;
     aspect-ratio: 16 / 10;
   }
